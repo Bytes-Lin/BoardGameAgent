@@ -1,0 +1,22 @@
+digraph G {
+graph [bgcolor="white", pad="0.28", nodesep="0.35", ranksep="0.46", dpi=145, fontname="Noto Sans CJK SC", fontsize=20, labelloc=t, label="上下文构建｜预算优先级与按需检索", rankdir=TB];
+node [shape=box, style="rounded,filled", fontname="Noto Sans CJK SC", fontsize=11, color="#748398", fontcolor="#203047", margin="0.17,0.11", penwidth=1.25];
+edge [fontname="Noto Sans CJK SC", fontsize=10, color="#7C899C", fontcolor="#43556D", arrowsize=0.65];
+core [label="必保留：平台约束、规则、人格、角色目标", fillcolor="#E9F1FC", color="#426FAE"];
+live [label="实时授权状态、合法行动、当前任务", fillcolor="#E9F1FC", color="#426FAE"];
+sum [label="最新公开摘要 + 授权私密记忆", fillcolor="#E7F4F1", color="#25877B"];
+recent [label="近期原文：最近 3 轮 + Token 裁剪", fillcolor="#F1F5F9", color="#748398"];
+tools [label="动态 Tool Schema + 输出预算预留", fillcolor="#F1ECFA", color="#8060B2"];
+ctx [label="ContextManager\n总预算按模型能力配置", fillcolor="#F1ECFA", color="#8060B2"];
+archive [label="历史档案（不直接注入）\n授权 Tool 分页查询", fillcolor="#F1F5F9", color="#748398"];
+agent [label="本次模型调用", fillcolor="#F1ECFA", color="#8060B2"];
+core -> ctx;
+live -> ctx;
+sum -> ctx;
+recent -> ctx;
+tools -> ctx;
+ctx -> agent;
+archive -> agent [label="按需检索"];
+{rank=same; core; live;}
+{rank=same; sum; recent;}
+}

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
+  <title>机器人</title>
+  <rect width="64" height="64" rx="16" fill="#d3e4ed"/>
+  <path d="M32 12v8" stroke="#647594" stroke-width="3"/><circle cx="32" cy="10" r="4" fill="#e89f78"/><rect x="7" y="30" width="50" height="12" rx="4" fill="#7d91a7"/><rect x="12" y="19" width="40" height="34" rx="9" fill="#99b7c6"/><rect x="17" y="25" width="30" height="15" rx="6" fill="#39495f"/><g fill="#b5ebdf"><circle cx="24" cy="32" r="3"/><circle cx="40" cy="32" r="3"/></g><path d="M27 46h10" stroke="#495971" stroke-width="3" stroke-linecap="round"/>
+</svg>

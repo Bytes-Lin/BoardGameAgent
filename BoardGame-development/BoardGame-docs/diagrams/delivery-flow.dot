@@ -1,0 +1,20 @@
+digraph G {
+graph [bgcolor="white", pad="0.28", nodesep="0.35", ranksep="0.46", dpi=145, fontname="Noto Sans CJK SC", fontsize=20, labelloc=t, label="实施路线｜逐阶段可运行、可测试", rankdir=TB];
+node [shape=box, style="rounded,filled", fontname="Noto Sans CJK SC", fontsize=11, color="#748398", fontcolor="#203047", margin="0.17,0.11", penwidth=1.25];
+edge [fontname="Noto Sans CJK SC", fontsize=10, color="#7C899C", fontcolor="#43556D", arrowsize=0.65];
+p0 [label="P0 基础工程 / 启动", fillcolor="#F1F5F9", color="#748398"];
+p1 [label="P1 身份、房间、双聊天、同步", fillcolor="#E7F4F1", color="#25877B"];
+p2 [label="P2 确定性游戏 + Level 0", fillcolor="#E9F1FC", color="#426FAE"];
+p3 [label="P3 通用 Player Agent / 记忆", fillcolor="#F1ECFA", color="#8060B2"];
+p4 [label="P4 Level 1 / Level 2 主持", fillcolor="#F1ECFA", color="#8060B2"];
+p5 [label="P5 三款内置游戏验证", fillcolor="#E7F4F1", color="#25877B"];
+p6 [label="P6 游戏包 Loader / Validator", fillcolor="#E9F1FC", color="#426FAE"];
+p7 [label="P7 AI Importer / ASR 等后续", fillcolor="#F1F5F9", color="#748398"];
+p0 -> p1;
+p1 -> p2;
+p2 -> p3;
+p3 -> p4;
+p4 -> p5;
+p5 -> p6;
+p6 -> p7;
+}

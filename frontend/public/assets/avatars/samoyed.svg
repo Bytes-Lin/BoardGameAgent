@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
+  <title>萨摩耶</title>
+  <rect width="64" height="64" rx="16" fill="#b7d6eb"/>
+  <path fill="#fbfcf8" d="m10 32 3-22q3-4 14 9 6-2 12 0Q49 6 52 11l2 20 5 6-5 2 2 5-7 1q-5 11-17 11-14-1-19-11l-6-2 4-5-5-1z"/>
+  <path fill="#ead2ce" d="m16 14 7 8-7 4zm32 0-7 8 7 4z"/>
+  <g fill="none" stroke="#475563" stroke-width="2.5" stroke-linecap="round"><path d="M17 34q4-5 8 0m14 0q4-5 8 0M22 42q10 12 20 0"/></g>
+  <path fill="#475563" d="M27 38q5-3 10 0l-5 5z"/>
+</svg>

@@ -1,0 +1,32 @@
+digraph G {
+graph [bgcolor="white", pad="0.28", nodesep="0.35", ranksep="0.46", dpi=145, fontname="Noto Sans CJK SC", fontsize=20, labelloc=t, label="Agent Runtime｜共享基础设施", rankdir=TB];
+node [shape=box, style="rounded,filled", fontname="Noto Sans CJK SC", fontsize=11, color="#748398", fontcolor="#203047", margin="0.17,0.11", penwidth=1.25];
+edge [fontname="Noto Sans CJK SC", fontsize=10, color="#7C899C", fontcolor="#43556D", arrowsize=0.65];
+event [label="Engine / Event Bus / Action Router", fillcolor="#E9F1FC", color="#426FAE"];
+runtime [label="Runtime + Scheduler\n生命周期 / 并发 / 超时", fillcolor="#F1ECFA", color="#8060B2"];
+player [label="通用 Player Agent", fillcolor="#F1ECFA", color="#8060B2"];
+gm [label="通用 GM Agent（Level 2）", fillcolor="#F1ECFA", color="#8060B2"];
+prompt [label="Prompt / Personality Builder", fillcolor="#F1F5F9", color="#748398"];
+ctx [label="Context / Memory Manager", fillcolor="#F1F5F9", color="#748398"];
+tools [label="Tool Registry / Resolver", fillcolor="#F1F5F9", color="#748398"];
+svc [label="Summary / Narration Service", fillcolor="#E7F4F1", color="#25877B"];
+adapter [label="Game Adapter / Skill Loader", fillcolor="#E7F4F1", color="#25877B"];
+llm [label="LLMClient\nconfig.yaml + .env", fillcolor="#F1ECFA", color="#8060B2"];
+dispatch [label="Action Dispatcher / Game Engine", fillcolor="#E9F1FC", color="#426FAE"];
+event -> runtime;
+runtime -> player;
+runtime -> gm;
+player -> prompt;
+player -> ctx;
+gm -> ctx;
+gm -> tools;
+player -> tools;
+ctx -> svc;
+tools -> adapter;
+prompt -> llm;
+ctx -> llm;
+svc -> llm;
+tools -> dispatch;
+{rank=same; player; gm;}
+{rank=same; prompt; ctx; tools;}
+}

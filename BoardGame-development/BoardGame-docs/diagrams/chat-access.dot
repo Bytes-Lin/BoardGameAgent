@@ -1,0 +1,23 @@
+digraph G {
+graph [bgcolor="white", pad="0.28", nodesep="0.35", ranksep="0.46", dpi=145, fontname="Noto Sans CJK SC", fontsize=20, labelloc=t, label="聊天频道隔离与授权范围", rankdir=TB];
+node [shape=box, style="rounded,filled", fontname="Noto Sans CJK SC", fontsize=11, color="#748398", fontcolor="#203047", margin="0.17,0.11", penwidth=1.25];
+edge [fontname="Noto Sans CJK SC", fontsize=10, color="#7C899C", fontcolor="#43556D", arrowsize=0.65];
+chat [label="Chat Manager\n统一存储与校验", fillcolor="#E9F1FC", color="#426FAE"];
+game [label="game.public\n本局公开频道", fillcolor="#E7F4F1", color="#25877B"];
+social [label="social.public\n房间闲聊、可禁言", fillcolor="#F1F5F9", color="#748398"];
+secret [label="临时阵营频道\n仅有权成员", fillcolor="#F1ECFA", color="#8060B2"];
+notice [label="定向通知\n目标玩家", fillcolor="#FFF3DB", color="#B78A3F"];
+agent [label="Agent 授权上下文\n按角色/范围过滤", fillcolor="#F1ECFA", color="#8060B2"];
+archive [label="完整原文与证据索引\n按权限查询", fillcolor="#E9F1FC", color="#426FAE"];
+no [label="不进入任何游戏模型\n不进入摘要", fillcolor="#F1F5F9", color="#748398"];
+chat -> game;
+chat -> social;
+chat -> secret;
+chat -> notice;
+game -> agent;
+secret -> agent [label="授权"];
+game -> archive;
+secret -> archive [label="授权归档"];
+social -> no;
+{rank=same; game; social; secret; notice;}
+}

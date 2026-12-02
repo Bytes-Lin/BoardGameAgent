@@ -1,0 +1,19 @@
+digraph G {
+graph [bgcolor="white", pad="0.28", nodesep="0.35", ranksep="0.46", dpi=145, fontname="Noto Sans CJK SC", fontsize=20, labelloc=t, label="Game Skills｜按需加载知识", rankdir=TB];
+node [shape=box, style="rounded,filled", fontname="Noto Sans CJK SC", fontsize=11, color="#748398", fontcolor="#203047", margin="0.17,0.11", penwidth=1.25];
+edge [fontname="Noto Sans CJK SC", fontsize=10, color="#7C899C", fontcolor="#43556D", arrowsize=0.65];
+game [label="当前房间游戏 ID + 锁定版本", fillcolor="#E9F1FC", color="#426FAE"];
+meta [label="SKILL.md\n元数据、核心指导与索引", fillcolor="#E7F4F1", color="#25877B"];
+core [label="基础上下文\n核心规则 / 角色目标", fillcolor="#F1ECFA", color="#8060B2"];
+ask [label="Agent 需要细节？\nread_rule_section / get_role_description", fillcolor="#F1ECFA", color="#8060B2"];
+load [label="GameSkillLoader\n文档 ID / 版本 / 权限校验", fillcolor="#E9F1FC", color="#426FAE"];
+docs [label="当前游戏 Markdown References\n规则、流程、角色、技能", fillcolor="#E7F4F1", color="#25877B"];
+other [label="其他游戏、任意路径或秘密资料\n禁止读取", fillcolor="#FFF3DB", color="#B78A3F"];
+game -> meta;
+meta -> core;
+core -> ask;
+ask -> load;
+load -> docs [label="合法"];
+load -> other [label="拒绝"];
+{rank=same; docs; other;}
+}

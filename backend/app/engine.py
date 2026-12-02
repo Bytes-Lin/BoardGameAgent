@@ -1,0 +1,187 @@
+"""平台共享的行动分发、权限事件、投票、发言额度、阶段计时与适配器契约。"""
+
+import time
+from collections import Counter
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass
+from typing import Any
+from uuid import uuid4
+
+Data = dict[str, Any]
+Options = dict[str, list[str] | None]
+
+
+class RuleError(ValueError):
+    """可安全返回给当前操作者的规则错误。"""
+
+
+def require(condition: object, message: str) -> None:
+    if not condition:
+        raise RuleError(message)
+
+
+@dataclass
+class Event:
+    data: Data
+    audience: frozenset[str] | None
+
+
+class VotingEngine:
+    """每次投票使用独立票箱；只有本轮合法选民可以提交且不可改票。"""
+
+    def __init__(
+        self, voters: list[str], targets: list[str], skip: str, self_vote: bool
+    ):
+        self.voters = voters.copy()
+        self.targets = targets.copy()
+        self.skip = skip
+        self.self_vote = self_vote
+        self.votes: dict[str, str] = {}
+
+    def options(self, actor: str) -> list[str]:
+        if actor not in self.voters or actor in self.votes:
+            return []
+        return [p for p in self.targets if self.self_vote or p != actor] + [self.skip]
+
+    def cast(self, actor: str, choice: str) -> None:
+        require(choice in self.options(actor), "选票已提交或候选无效")
+        self.votes[actor] = choice
+
+    @property
+    def complete(self) -> bool:
+        return len(self.votes) == len(self.voters)
+
+    def leaders(self, *, count_pass: bool) -> list[str]:
+        counts = Counter(v for v in self.votes.values() if count_pass or v != self.skip)
+        return [v for v in counts if counts[v] == max(counts.values())]
+
+
+class SpeechEngine:
+    """一个发言阶段的资格、确认集合与按人累计的字符数。"""
+
+    def __init__(self, speakers: list[str], limit: int = 450):
+        self.speakers = speakers.copy()
+        self.finished: set[str] = set()
+        self.lengths: Counter[str] = Counter()
+        self.limit = limit
+
+    def record(self, actor: str, content: str) -> None:
+        require(actor in self.speakers and actor not in self.finished, "当前不可发言")
+        require(0 < len(content) <= 150, "每条发言限 1–150 字")
+        require(
+            self.lengths[actor] + len(content) <= self.limit, "本阶段累计发言已达上限"
+        )
+        self.lengths[actor] += len(content)
+
+
+class GameEngine:
+    """同步提交是单进程事件循环中的原子操作；网络和模型在引擎外等待。"""
+
+    def __init__(self, seats: list[str], clock: Callable[[], float] = time.monotonic):
+        self.id = uuid4().hex
+        self.seats = seats.copy()
+        self.clock = clock
+        self.epoch_offset = time.time() - clock()
+        self.phase = ""
+        self.ticket = ""
+        self.deadline = 0.0
+        self.paused_at: float | None = None
+        self.day = 1
+        self.winner = ""
+        self.events: list[Event] = []
+        self.seen: dict[tuple[str, str], tuple[str, str, str]] = {}
+
+    def enter(self, phase: str, seconds: float) -> None:
+        self.phase = phase
+        self.ticket = uuid4().hex
+        self.deadline = self.clock() + seconds
+
+    def emit(
+        self, kind: str, text: str, audience: Iterable[str] | None = None, **fields: Any
+    ) -> None:
+        # 不暴露全局序号，避免私密消息造成公开序号空洞。
+        data = dict(id=uuid4().hex, day=self.day, kind=kind, text=text, **fields)
+        self.events.append(
+            Event(data, None if audience is None else frozenset(audience))
+        )
+
+    def history(self, actor: str | None) -> list[Data]:
+        return [
+            e.data for e in self.events if e.audience is None or actor in e.audience
+        ]
+
+    def pause(self) -> None:
+        self.tick()
+        require(not self.winner and self.paused_at is None, "无法暂停")
+        self.paused_at = self.clock()
+        self.ticket = uuid4().hex
+
+    def resume(self) -> None:
+        start = self.paused_at
+        require(start is not None, "对局未暂停")
+        assert start is not None
+        self.shift_deadlines(self.clock() - start)
+        self.paused_at = None
+        self.ticket = uuid4().hex
+
+    def shift_deadlines(self, delta: float) -> None:
+        self.deadline += delta
+
+    def tick(self) -> None:
+        if not self.winner and self.paused_at is None and self.clock() >= self.deadline:
+            self.on_timeout()
+
+    def request(self, actor: str) -> Data | None:
+        options = self.legal(actor)
+        if not options or self.paused_at is not None or self.winner:
+            return None
+        return {
+            "session": self.id,
+            "ticket": self.ticket,
+            "phase": self.phase,
+            "options": options,
+            "deadline": self.epoch_offset + self.deadline,
+        }
+
+    def dispatch(
+        self, actor: str, session: str, ticket: str, nonce: str, op: str, value: str
+    ) -> None:
+        """真人与 AI 共用提交入口。先处理到期事件，再核验资格、目标与幂等键。"""
+        require(session == self.id and actor in self.seats, "对局已变更")
+        require(0 < len(nonce) <= 80, "请求标识无效")
+        key = actor, nonce
+        signature = ticket, op, value
+        if key in self.seen:
+            require(self.seen[key] == signature, "重复请求内容不一致")
+            return
+        self.tick()
+        require(
+            not self.winner and self.paused_at is None and ticket == self.ticket,
+            "行动已过期",
+        )
+        options = self.legal(actor)
+        require(op in options, "没有此行动资格")
+        targets = options[op]
+        if targets is None:
+            value = value.strip()
+            require(0 < len(value) <= 150, "每条发言限 1–150 字")
+        else:
+            require(value in targets, "目标无效")
+        self.apply(actor, op, value)
+        self.seen[key] = signature
+
+    def legal(self, actor: str) -> Options:
+        raise NotImplementedError
+
+    def apply(self, actor: str, op: str, value: str) -> None:
+        raise NotImplementedError
+
+    def on_timeout(self) -> None:
+        raise NotImplementedError
+
+    def view(self, actor: str | None) -> Data:
+        raise NotImplementedError
+
+    def agent_view(self, actor: str) -> Data:
+        """具体游戏可在独立决策阶段冻结授权输入，默认使用玩家视图。"""
+        return self.view(actor)

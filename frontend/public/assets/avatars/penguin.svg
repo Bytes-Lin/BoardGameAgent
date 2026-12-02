@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
+  <title>企鹅</title>
+  <rect width="64" height="64" rx="16" fill="#b9dce6"/>
+  <path fill="#314b63" d="M10 48q2-36 22-37 20 0 22 37-7 7-22 7t-22-7Z"/>
+  <path fill="#fff9e9" d="M14 46q1-23 10-24 5-1 8 6 6-9 11-5 7 6 7 23-16 15-36 0Z"/>
+  <g fill="#243445"><circle cx="24" cy="33" r="2.3"/><circle cx="40" cy="33" r="2.3"/></g><path fill="#e7a34c" d="m26 38 6-3 6 3-6 6z"/>
+</svg>

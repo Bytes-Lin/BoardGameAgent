@@ -1,0 +1,24 @@
+digraph G {
+graph [bgcolor="white", pad="0.28", nodesep="0.35", ranksep="0.46", dpi=145, fontname="Noto Sans CJK SC", fontsize=20, labelloc=t, label="记忆处理｜原文、摘要与结构化证据", rankdir=TB];
+node [shape=box, style="rounded,filled", fontname="Noto Sans CJK SC", fontsize=11, color="#748398", fontcolor="#203047", margin="0.17,0.11", penwidth=1.25];
+edge [fontname="Noto Sans CJK SC", fontsize=10, color="#7C899C", fontcolor="#43556D", arrowsize=0.65];
+records [label="原始游戏发言 + 引擎事件", fillcolor="#E9F1FC", color="#426FAE"];
+archive [label="单份完整历史档案\n轮次 / 玩家 / 频道 / 证据 ID", fillcolor="#F1F5F9", color="#748398"];
+facts [label="引擎客观事实", fillcolor="#E9F1FC", color="#426FAE"];
+summary [label="固定触发异步 SummaryService\n增量摘要 + 信息提取", fillcolor="#F1ECFA", color="#8060B2"];
+store [label="MemoryManager\n公开 / 阵营 / 个人独立范围", fillcolor="#E7F4F1", color="#25877B"];
+context [label="ContextManager\n摘要 + 新增记录 + 最新状态", fillcolor="#F1ECFA", color="#8060B2"];
+read [label="授权历史查询 Tool", fillcolor="#E7F4F1", color="#25877B"];
+agent [label="Agent\n独立推理与策略", fillcolor="#F1ECFA", color="#8060B2"];
+records -> archive;
+records -> facts;
+archive -> summary;
+facts -> store;
+summary -> store;
+store -> context;
+archive -> read;
+context -> agent;
+read -> agent;
+agent -> store [label="个人策略"];
+{rank=same; facts; archive;}
+}

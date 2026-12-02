@@ -1,0 +1,51 @@
+id: avalon
+name: 阿瓦隆
+version: 0.1.0
+status: development_spec
+engine_contract: BoardGame-docs v1.1 (map to actual implemented interfaces)
+default_board: av_7_basic
+supported_player_counts:
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+definition: definition.yaml
+skill_entry: skills/SKILL.md
+documents:
+  introduction: skills/references/introduction.md
+  boards: skills/references/boards.md
+  rules: skills/references/rules.md
+  game_flow: skills/references/game_flow.md
+  voting: skills/references/voting.md
+  victory_conditions: skills/references/victory_conditions.md
+  skills: skills/references/skills.md
+  terms: skills/references/terms.md
+  role_merlin: skills/roles/merlin.md
+  role_percival: skills/roles/percival.md
+  role_loyal_servant: skills/roles/loyal_servant.md
+  role_assassin: skills/roles/assassin.md
+  role_morgana: skills/roles/morgana.md
+  role_mordred: skills/roles/mordred.md
+  role_oberon: skills/roles/oberon.md
+  role_minion: skills/roles/minion.md
+agent_guidance:
+  player: skills/guidance/player.md
+  game_master: skills/guidance/game_master.md
+capabilities:
+  hidden_roles: true
+  factions: true
+  voting: true
+  elimination: false
+  day_night: false
+  temporary_channels: true
+  role_skills: true
+  team_selection: true
+  missions: true
+  assassination: true
+  sheriff: false
+  last_words: false
+implementation: implementation/engine-contract.md
+scenarios: tests/scenarios.yaml
+ui: ui/layout.yaml

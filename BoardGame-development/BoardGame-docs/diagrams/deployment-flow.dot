@@ -1,0 +1,20 @@
+digraph G {
+graph [bgcolor="white", pad="0.28", nodesep="0.35", ranksep="0.46", dpi=145, fontname="Noto Sans CJK SC", fontsize=20, labelloc=t, label="开发与生产部署｜单 FastAPI 进程", rankdir=TB];
+node [shape=box, style="rounded,filled", fontname="Noto Sans CJK SC", fontsize=11, color="#748398", fontcolor="#203047", margin="0.17,0.11", penwidth=1.25];
+edge [fontname="Noto Sans CJK SC", fontsize=10, color="#7C899C", fontcolor="#43556D", arrowsize=0.65];
+dev [label="开发：Vite + Vue\n代理 /api 与 /ws", fillcolor="#E7F4F1", color="#25877B"];
+build [label="生产构建：npm build\n前端静态资源", fillcolor="#E7F4F1", color="#25877B"];
+browser [label="多个浏览器\n局域网 / 公网", fillcolor="#E7F4F1", color="#25877B"];
+app [label="FastAPI + Uvicorn（1 worker）\nSPA / REST / WS / 头像", fillcolor="#E9F1FC", color="#426FAE"];
+store [label="内存：Room / GameSession / 历史\n重启后丢失", fillcolor="#F1F5F9", color="#748398"];
+config [label="本地文件：规则 / config / .env", fillcolor="#F1F5F9", color="#748398"];
+llm [label="LLM API（可选）\n无模型可运行纯真人 Level 0", fillcolor="#F1ECFA", color="#8060B2"];
+dev -> app [label="开发代理"];
+build -> app [label="静态文件"];
+browser -> app [label="HTTP / WS 或 HTTPS / WSS"];
+app -> store;
+app -> config;
+app -> llm;
+{rank=same; dev; build; browser;}
+{rank=same; store; config; llm;}
+}

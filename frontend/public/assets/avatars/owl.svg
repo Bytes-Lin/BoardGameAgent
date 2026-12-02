@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
+  <title>猫头鹰</title>
+  <rect width="64" height="64" rx="16" fill="#cce9ec"/>
+  <path fill="#507c91" d="m12 13 13 7q7-2 14 0l13-7-1 16q9 24-19 27Q4 53 13 29z"/><g fill="#fff0d2"><circle cx="23" cy="34" r="10"/><circle cx="41" cy="34" r="10"/></g><path fill="#dc9741" d="m28 40 4 7 4-7z"/>
+  <g fill="#39313d"><circle cx="23" cy="35" r="2.2"/><circle cx="41" cy="35" r="2.2"/></g>
+</svg>

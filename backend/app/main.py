@@ -1,15 +1,37 @@
 """组装平台 API、实时通信和生产环境的 Vue 静态资源。"""
 
+import asyncio
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager, suppress
 from pathlib import PurePosixPath
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from .config import FRONTEND_DIST
+from .avatars import router as avatar_router
+from .config import FRONTEND_DIST, ServerSettings
+from .rooms import Platform
 from .system import router
 
+
+@asynccontextmanager
+async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+    """时钟与模型任务随服务启动和关闭；离线玩家不影响房间运行。"""
+    platform = Platform(ServerSettings())
+    application.state.platform = platform
+    ticker = asyncio.create_task(platform.run())
+    try:
+        yield
+    finally:
+        ticker.cancel()
+        with suppress(asyncio.CancelledError):
+            await ticker
+        await platform.runtime.close()
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title="BoardGame",
     docs_url="/api/docs",
     openapi_url="/api/openapi.json",
@@ -17,6 +39,7 @@ app = FastAPI(
     swagger_ui_oauth2_redirect_url=None,
 )
 app.include_router(router)
+app.include_router(avatar_router)
 
 assets = FRONTEND_DIST / "assets"
 if assets.is_dir():

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
+  <title>蘑菇</title>
+  <rect width="64" height="64" rx="16" fill="#cce6d7"/>
+  <path fill="#f8e6c8" d="m27 29-5 20q-1 6 10 7 12 0 10-7l-5-20z"/><path fill="#c95d56" d="M6 33q0-8 12-18 8-7 14-7 12 0 25 20 5 10-8 10H17Q6 38 6 33Z"/>
+  <g fill="#ffe6cd"><circle cx="19" cy="27" r="4"/><circle cx="34" cy="17" r="4.5"/><circle cx="47" cy="29" r="3.6"/></g><g fill="#644845"><circle cx="28" cy="44" r="1.7"/><circle cx="36" cy="44" r="1.7"/></g>
+</svg>

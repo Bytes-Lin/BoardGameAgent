@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import (
     BaseSettings,
     PydanticBaseSettingsSource,
@@ -25,6 +25,9 @@ class ServerSettings(BaseSettings):
     )
     host: str = "0.0.0.0"
     port: int = Field(default=8000, ge=1, le=65535)
+    llm_base_url: str = "https://api.openai.com/v1"
+    llm_api_key: SecretStr | None = None
+    llm_model: str = ""
 
     @classmethod
     def settings_customise_sources(

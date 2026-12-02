@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
+  <title>宇航员</title>
+  <rect width="64" height="64" rx="16" fill="#d5dbf1"/>
+  <path fill="#8492b8" d="M12 61q1-15 20-16 20 1 21 16z"/>
+  <rect x="7" y="28" width="50" height="11" rx="4" fill="#8b98b2"/><circle cx="32" cy="30" r="22" fill="#f6f6ed"/><rect x="15" y="20" width="34" height="22" rx="10" fill="#404c72"/><path d="M21 28q3-5 11-5" stroke="#bce0e8" stroke-width="3" fill="none" stroke-linecap="round"/><path fill="#ecc46e" d="m40 27 1.5 3 3 1-3 1.4-1.5 3-1.4-3-3-1.4 3-1z"/><path d="M24 49q8 4 16 0" stroke="#abb6cc" stroke-width="3" fill="none"/>
+</svg>

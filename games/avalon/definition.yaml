@@ -1,0 +1,446 @@
+game_id: avalon
+version: 0.1.0
+schema_status: reference_spec_not_executable_until_adapter_implemented
+default_board: av_7_basic
+boards:
+  av_5:
+    name: 5人进阶局
+    player_count: 5
+    variant: advanced
+    good_count: 3
+    evil_count: 2
+    role_counts:
+      merlin: 1
+      loyal_servant: 1
+      assassin: 1
+      percival: 1
+      morgana: 1
+    quest_team_sizes: &id001
+    - 2
+    - 3
+    - 2
+    - 3
+    - 3
+    quest_fail_thresholds:
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+  av_5_basic:
+    name: 5人基础局
+    player_count: 5
+    variant: basic
+    good_count: 3
+    evil_count: 2
+    role_counts:
+      merlin: 1
+      loyal_servant: 2
+      assassin: 1
+      minion: 1
+    quest_team_sizes: *id001
+    quest_fail_thresholds:
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+  av_6:
+    name: 6人进阶局
+    player_count: 6
+    variant: advanced
+    good_count: 4
+    evil_count: 2
+    role_counts:
+      merlin: 1
+      loyal_servant: 2
+      assassin: 1
+      percival: 1
+      morgana: 1
+    quest_team_sizes: &id002
+    - 2
+    - 3
+    - 4
+    - 3
+    - 4
+    quest_fail_thresholds:
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+  av_6_basic:
+    name: 6人基础局
+    player_count: 6
+    variant: basic
+    good_count: 4
+    evil_count: 2
+    role_counts:
+      merlin: 1
+      loyal_servant: 3
+      assassin: 1
+      minion: 1
+    quest_team_sizes: *id002
+    quest_fail_thresholds:
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+  av_7:
+    name: 7人进阶局
+    player_count: 7
+    variant: advanced
+    good_count: 4
+    evil_count: 3
+    role_counts:
+      merlin: 1
+      loyal_servant: 2
+      assassin: 1
+      percival: 1
+      morgana: 1
+      oberon: 1
+    quest_team_sizes: &id003
+    - 2
+    - 3
+    - 3
+    - 4
+    - 4
+    quest_fail_thresholds:
+    - 1
+    - 1
+    - 1
+    - 2
+    - 1
+  av_7_basic:
+    name: 7人基础局
+    player_count: 7
+    variant: basic
+    good_count: 4
+    evil_count: 3
+    role_counts:
+      merlin: 1
+      loyal_servant: 3
+      assassin: 1
+      minion: 2
+    quest_team_sizes: *id003
+    quest_fail_thresholds:
+    - 1
+    - 1
+    - 1
+    - 2
+    - 1
+  av_8:
+    name: 8人进阶局
+    player_count: 8
+    variant: advanced
+    good_count: 5
+    evil_count: 3
+    role_counts:
+      merlin: 1
+      loyal_servant: 3
+      assassin: 1
+      percival: 1
+      morgana: 1
+      mordred: 1
+    quest_team_sizes: &id004
+    - 3
+    - 4
+    - 4
+    - 5
+    - 5
+    quest_fail_thresholds:
+    - 1
+    - 1
+    - 1
+    - 2
+    - 1
+  av_8_basic:
+    name: 8人基础局
+    player_count: 8
+    variant: basic
+    good_count: 5
+    evil_count: 3
+    role_counts:
+      merlin: 1
+      loyal_servant: 4
+      assassin: 1
+      minion: 2
+    quest_team_sizes: *id004
+    quest_fail_thresholds:
+    - 1
+    - 1
+    - 1
+    - 2
+    - 1
+  av_9:
+    name: 9人进阶局
+    player_count: 9
+    variant: advanced
+    good_count: 6
+    evil_count: 3
+    role_counts:
+      merlin: 1
+      loyal_servant: 4
+      assassin: 1
+      percival: 1
+      morgana: 1
+      mordred: 1
+    quest_team_sizes: &id005
+    - 3
+    - 4
+    - 4
+    - 5
+    - 5
+    quest_fail_thresholds:
+    - 1
+    - 1
+    - 1
+    - 2
+    - 1
+  av_9_basic:
+    name: 9人基础局
+    player_count: 9
+    variant: basic
+    good_count: 6
+    evil_count: 3
+    role_counts:
+      merlin: 1
+      loyal_servant: 5
+      assassin: 1
+      minion: 2
+    quest_team_sizes: *id005
+    quest_fail_thresholds:
+    - 1
+    - 1
+    - 1
+    - 2
+    - 1
+  av_10:
+    name: 10人进阶局
+    player_count: 10
+    variant: advanced
+    good_count: 6
+    evil_count: 4
+    role_counts:
+      merlin: 1
+      loyal_servant: 4
+      assassin: 1
+      percival: 1
+      morgana: 1
+      mordred: 1
+      oberon: 1
+    quest_team_sizes: &id006
+    - 3
+    - 4
+    - 4
+    - 5
+    - 5
+    quest_fail_thresholds:
+    - 1
+    - 1
+    - 1
+    - 2
+    - 1
+  av_10_basic:
+    name: 10人基础局
+    player_count: 10
+    variant: basic
+    good_count: 6
+    evil_count: 4
+    role_counts:
+      merlin: 1
+      loyal_servant: 5
+      assassin: 1
+      minion: 3
+    quest_team_sizes: *id006
+    quest_fail_thresholds:
+    - 1
+    - 1
+    - 1
+    - 2
+    - 1
+roles:
+  merlin:
+    name: 梅林
+    faction: good
+    unique: true
+    knowledge: evil_except_mordred
+  percival:
+    name: 派西维尔
+    faction: good
+    unique: true
+    knowledge: unordered_merlin_morgana_candidates
+  loyal_servant:
+    name: 亚瑟的忠臣
+    faction: good
+    unique: false
+    knowledge: self_only
+  assassin:
+    name: 刺客
+    faction: evil
+    unique: true
+    knowledge: evil_peers_except_oberon
+    endgame_action: assassinate
+  morgana:
+    name: 莫甘娜
+    faction: evil
+    unique: true
+    knowledge: evil_peers_except_oberon
+  mordred:
+    name: 莫德雷德
+    faction: evil
+    unique: true
+    knowledge: evil_peers_except_oberon
+  oberon:
+    name: 奥伯伦
+    faction: evil
+    unique: true
+    knowledge: self_only
+  minion:
+    name: 莫德雷德的爪牙
+    faction: evil
+    unique: false
+    knowledge: evil_peers_except_oberon
+rules:
+  role_assignment: shuffle_server_side
+  initial_leader: random_seat
+  leader_rotation: next_seat_clockwise_after_rejected_proposal_or_completed_quest
+  quest_order:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  max_rejections_per_quest: 5
+  good_successes_required: 3
+  evil_failures_required: 3
+  good_three_successes: assassination_phase_not_terminal
+  evil_three_failures: evil_wins_immediately
+  five_rejections: evil_wins_immediately
+  player_elimination: false
+  reveal_all_roles_on_finish: true
+  reveal_individual_quest_cards_on_finish: false
+  ordinary_faction_chat: false
+  final_evil_discussion: true
+  final_evil_membership_disclosure: evil_only_after_three_successes_including_oberon
+  final_role_labels_disclosure: false
+  assassination_targets: all_good_players_after_final_evil_disclosure
+  assassination_attempts: 1
+  assassination_timeout: good_wins
+  allow_lady_of_lake: false
+  allow_targeting_variant: false
+  allow_extra_roles: false
+speech_policy:
+  mode: sequential_then_open
+  sequential:
+    order: seat_order
+    max_message_chars: 150
+    max_total_chars_per_player: 450
+    timeout_seconds: 90
+    allow_skip: true
+  open_discussion:
+    enabled: true
+    max_message_chars: 150
+    max_total_chars_per_player: 450
+    timeout_seconds: 180
+    finish_when_all_confirmed: true
+    allow_withdraw_confirmation: true
+  rejected_proposal_discussion:
+    mode: open
+    timeout_seconds: 180
+    max_total_chars_per_player: 450
+    finish_when_all_confirmed: true
+    allow_withdraw_confirmation: true
+  agent:
+    max_messages_per_turn: 3
+    max_open_discussion_messages: 3
+    max_reply_depth: 2
+chat:
+  social_max_message_chars: 400
+  faction_max_message_chars: 150
+  narration_max_chars: 250
+  social_allowed_during_match: true
+  social_in_agent_context: false
+  public_game_chat_only_in_discussion: true
+team_selection:
+  actor: current_leader
+  target_count: board.quest_team_sizes[quest_index-1]
+  unique_targets: true
+  allow_self: true
+  allow_exclude_self: true
+  timeout_seconds: 30
+  timeout_policy: random_legal_team
+  lock_after_submit: true
+voting:
+  team_approval:
+    max_rounds: 1
+    choices:
+    - APPROVE
+    - REJECT
+    eligible: all_seated_players
+    decision_rule: strict_majority_of_all_seats
+    tie_policy: reject
+    timeout_policy: missing_as_reject
+    ballot_timeout_seconds: 30
+    allow_vote_change: false
+    allow_abstention: false
+    ballot_visibility: public_after_closed
+    max_rejections_per_quest: 5
+  quest_cards:
+    max_rounds: 1
+    eligible: approved_team_only
+    good_choices:
+    - SUCCESS
+    evil_choices:
+    - SUCCESS
+    - FAIL
+    decision_rule: fail_count_gte_board_threshold
+    timeout_policy: missing_as_success
+    ballot_timeout_seconds: 30
+    allow_vote_change: false
+    ballot_visibility: aggregate_only_after_closed
+    public_progress: aggregate_only
+assassination:
+  trigger: third_successful_quest
+  discussion_seconds: 180
+  discussion_finish_when_all_confirmed: true
+  discussion_max_chars_per_player: 450
+  decision_seconds: 30
+  actor: assassin
+  targets: all_good_players_after_final_evil_disclosure
+  attempts: 1
+  timeout_policy: good_wins
+  no_faction_ballot: true
+timers:
+  role_ack_seconds: 30
+  pause_freezes_all: true
+  deadline_clock: server_monotonic
+phase_order:
+  initial:
+  - assign_roles
+  - private_knowledge
+  - role_ack
+  - select_initial_leader
+  quest_first_proposal:
+  - sequential_speech
+  - open_discussion
+  - team_selection
+  - team_approval_vote
+  quest_reproposal:
+  - open_discussion
+  - team_selection
+  - team_approval_vote
+  approved:
+  - quest_card_submission
+  - quest_resolution
+  - victory_check
+  rejected:
+  - increment_rejection_count
+  - victory_check
+  - rotate_leader
+  - reproposal_if_not_terminal
+  assassination:
+  - evil_final_discussion
+  - assassin_selection
+  - final_resolution

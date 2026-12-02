@@ -1,0 +1,40 @@
+digraph G {
+graph [bgcolor="white", pad="0.28", nodesep="0.35", ranksep="0.46", dpi=145, fontname="Noto Sans CJK SC", fontsize=20, labelloc=t, label="BoardGame｜模块化单体总体架构", rankdir=TB];
+node [shape=box, style="rounded,filled", fontname="Noto Sans CJK SC", fontsize=11, color="#748398", fontcolor="#203047", margin="0.17,0.11", penwidth=1.25];
+edge [fontname="Noto Sans CJK SC", fontsize=10, color="#7C899C", fontcolor="#43556D", arrowsize=0.65];
+ui [label="Vue 3 + TypeScript\n大厅 / 房间 / 双聊天 / 动态操作", fillcolor="#E7F4F1", color="#25877B"];
+api [label="FastAPI REST + 单 WebSocket", fillcolor="#E9F1FC", color="#426FAE"];
+platform [label="平台服务\nSession / Lobby / Room / Chat", fillcolor="#E9F1FC", color="#426FAE"];
+dispatch [label="统一 Action Dispatcher", fillcolor="#E9F1FC", color="#426FAE"];
+engine [label="Game Engine\n确定性规则 / 状态 / 事件", fillcolor="#E9F1FC", color="#426FAE"];
+bus [label="Event Bus", fillcolor="#F1F5F9", color="#748398"];
+sched [label="Agent Scheduler / Runtime", fillcolor="#F1ECFA", color="#8060B2"];
+gm [label="Game Master Controller\nLevel 0 / 1 / 2", fillcolor="#F1ECFA", color="#8060B2"];
+summ [label="Summary Scheduler / Service", fillcolor="#F1ECFA", color="#8060B2"];
+memory [label="授权历史与记忆（内存）", fillcolor="#F1F5F9", color="#748398"];
+adapter [label="Game Adapter / Tools / Skills", fillcolor="#E7F4F1", color="#25877B"];
+llm [label="LLM Client\n云端或本地模型", fillcolor="#F1ECFA", color="#8060B2"];
+packages [label="游戏包 / 规则 / 机制", fillcolor="#E7F4F1", color="#25877B"];
+ui -> api;
+api -> platform;
+platform -> dispatch;
+dispatch -> engine;
+engine -> bus;
+bus -> platform [label="授权事件"];
+bus -> sched;
+bus -> gm;
+bus -> summ;
+sched -> dispatch [label="行动申请"];
+sched -> adapter;
+adapter -> engine;
+sched -> memory;
+summ -> memory;
+sched -> llm;
+gm -> llm;
+summ -> llm;
+gm -> platform [label="主持输出"];
+packages -> engine;
+packages -> adapter;
+{rank=same; sched; gm; summ;}
+{rank=same; memory; llm;}
+}

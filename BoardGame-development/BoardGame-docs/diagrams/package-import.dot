@@ -1,0 +1,21 @@
+digraph G {
+graph [bgcolor="white", pad="0.28", nodesep="0.35", ranksep="0.46", dpi=145, fontname="Noto Sans CJK SC", fontsize=20, labelloc=t, label="新桌游导入｜配置优先，验证后注册", rankdir=TB];
+node [shape=box, style="rounded,filled", fontname="Noto Sans CJK SC", fontsize=11, color="#748398", fontcolor="#203047", margin="0.17,0.11", penwidth=1.25];
+edge [fontname="Noto Sans CJK SC", fontsize=10, color="#7C899C", fontcolor="#43556D", arrowsize=0.65];
+docs [label="导入规则文件 / 现有游戏包", fillcolor="#E7F4F1", color="#25877B"];
+draft [label="后续 AI Importer\n可生成 Definition 草稿", fillcolor="#F1ECFA", color="#8060B2"];
+validate [label="Loader + Validator\nSchema / 版本 / 机制 / 权限", fillcolor="#E9F1FC", color="#426FAE"];
+unsupported [label="未支持机制或规则缺失\n人工补充 / 扩展固定代码", fillcolor="#FFF3DB", color="#B78A3F"];
+test [label="规则测试 + 人工核对", fillcolor="#E9F1FC", color="#426FAE"];
+register [label="注册 Game Package 到大厅", fillcolor="#E7F4F1", color="#25877B"];
+run [label="共享 Engine / Adapter / Agent", fillcolor="#E7F4F1", color="#25877B"];
+docs -> draft [label="自然语言"];
+docs -> validate [label="已定义游戏包"];
+draft -> validate;
+validate -> unsupported [label="未通过"];
+unsupported -> validate [label="修订"];
+validate -> test [label="通过"];
+test -> register [label="人工确认"];
+register -> run;
+{rank=same; validate; unsupported;}
+}

@@ -1,0 +1,24 @@
+digraph G {
+graph [bgcolor="white", pad="0.28", nodesep="0.35", ranksep="0.46", dpi=145, fontname="Noto Sans CJK SC", fontsize=20, labelloc=t, label="多桌游复用｜固定适配接口", rankdir=TB];
+node [shape=box, style="rounded,filled", fontname="Noto Sans CJK SC", fontsize=11, color="#748398", fontcolor="#203047", margin="0.17,0.11", penwidth=1.25];
+edge [fontname="Noto Sans CJK SC", fontsize=10, color="#7C899C", fontcolor="#43556D", arrowsize=0.65];
+agent [label="通用 Player Agent / GM Agent", fillcolor="#F1ECFA", color="#8060B2"];
+tools [label="动态 Tools / Context Manager", fillcolor="#F1ECFA", color="#8060B2"];
+adapter [label="Game Adapter Protocol\n授权状态 / 合法行动 / 规则 / 事件", fillcolor="#E7F4F1", color="#25877B"];
+wolf [label="狼人杀\n适配器 / 规则模块", fillcolor="#E9F1FC", color="#426FAE"];
+avalon [label="阿瓦隆\n适配器 / 规则模块", fillcolor="#E9F1FC", color="#426FAE"];
+witch [label="女巫镇\n适配器 / 规则模块", fillcolor="#E9F1FC", color="#426FAE"];
+more [label="未来新游戏\n复用机制或扩展", fillcolor="#F1F5F9", color="#748398"];
+engine [label="通用 Game Engine\n阶段 / 发言 / 投票 / 行动 / 信息权限", fillcolor="#E9F1FC", color="#426FAE"];
+agent -> tools;
+tools -> adapter;
+adapter -> wolf;
+adapter -> avalon;
+adapter -> witch;
+adapter -> more;
+wolf -> engine;
+avalon -> engine;
+witch -> engine;
+more -> engine;
+{rank=same; wolf; avalon; witch; more;}
+}

@@ -1,0 +1,25 @@
+digraph G {
+graph [bgcolor="white", pad="0.28", nodesep="0.35", ranksep="0.46", dpi=145, fontname="Noto Sans CJK SC", fontsize=20, labelloc=t, label="Game Master｜固定主持 + 可选智能增强", rankdir=TB];
+node [shape=box, style="rounded,filled", fontname="Noto Sans CJK SC", fontsize=11, color="#748398", fontcolor="#203047", margin="0.17,0.11", penwidth=1.25];
+edge [fontname="Noto Sans CJK SC", fontsize=10, color="#7C899C", fontcolor="#43556D", arrowsize=0.65];
+engine [label="Game Engine\n已确认的事实 / 定向通知", fillcolor="#E9F1FC", color="#426FAE"];
+controller [label="GameMasterController（固定代码）", fillcolor="#F1F5F9", color="#748398"];
+l0 [label="Level 0\nSystem GM / 模板\n始终可用", fillcolor="#E9F1FC", color="#426FAE"];
+l1 [label="Level 1\nNarrationService\n基础 LLM，非 Agent", fillcolor="#E7F4F1", color="#25877B"];
+l2 [label="Level 2\nGM Agent / 受限 Tool", fillcolor="#F1ECFA", color="#8060B2"];
+guard [label="输出范围与事实校验\n失效或超时降级", fillcolor="#E9F1FC", color="#426FAE"];
+pub [label="公开公告 / 旁白", fillcolor="#F1F5F9", color="#748398"];
+priv [label="授权定向弹窗", fillcolor="#E7F4F1", color="#25877B"];
+engine -> controller;
+controller -> l0;
+controller -> l1;
+controller -> l2;
+l2 -> l1 [label="可选调用服务"];
+l0 -> guard;
+l1 -> guard;
+l2 -> guard;
+guard -> pub;
+guard -> priv;
+{rank=same; l0; l1; l2;}
+{rank=same; pub; priv;}
+}

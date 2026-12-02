@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
+  <title>柯基</title>
+  <rect width="64" height="64" rx="16" fill="#ffdfa9"/>
+  <path fill="#d38b45" d="M11 32Q5 5 13 7q8 2 14 12 5-1 10 0Q46 5 51 7q8 3 2 25 4 21-21 24Q8 54 11 32Z"/>
+  <path fill="#f2b399" d="m12 12 10 11-8 4zm40 0-10 11 8 4z"/>
+  <path fill="#fff3dc" d="M12 39q10 5 15-4l5-15 5 15q5 9 15 4-2 14-20 16-17-2-20-16Z"/>
+  <g fill="#443439"><circle cx="22" cy="33" r="2.4"/><circle cx="42" cy="33" r="2.4"/><path d="M27 40q5-3 10 0l-5 5z"/></g>
+  <path fill="#db8784" d="M29 46h6q0 8-4 6-2-1-2-6Z"/>
+</svg>

@@ -1,0 +1,25 @@
+digraph G {
+graph [bgcolor="white", pad="0.28", nodesep="0.35", ranksep="0.46", dpi=145, fontname="Noto Sans CJK SC", fontsize=20, labelloc=t, label="AgentScheduler｜三种调度模式", rankdir=TB];
+node [shape=box, style="rounded,filled", fontname="Noto Sans CJK SC", fontsize=11, color="#748398", fontcolor="#203047", margin="0.17,0.11", penwidth=1.25];
+edge [fontname="Noto Sans CJK SC", fontsize=10, color="#7C899C", fontcolor="#43556D", arrowsize=0.65];
+request [label="ActionRequest / 合法讨论机会", fillcolor="#E9F1FC", color="#426FAE"];
+scheduler [label="固定代码调度器\n预算 / 取消 / 截止 / 去重", fillcolor="#F1ECFA", color="#8060B2"];
+seq [label="Sequential\n按队列逐个发言", fillcolor="#F1ECFA", color="#8060B2"];
+inter [label="Interactive\n有限回应、可不发言", fillcolor="#F1ECFA", color="#8060B2"];
+par [label="Parallel\n独立秘密投票或行动", fillcolor="#F1ECFA", color="#8060B2"];
+ctx [label="授权 Context + Prompt + Tool 集", fillcolor="#E7F4F1", color="#25877B"];
+llm [label="异步 LLM 请求 / 有限 Tool 循环", fillcolor="#F1ECFA", color="#8060B2"];
+check [label="统一 Dispatcher 再校验\n过期结果拒绝", fillcolor="#E9F1FC", color="#426FAE"];
+next [label="事件与下一行动机会", fillcolor="#E7F4F1", color="#25877B"];
+request -> scheduler;
+scheduler -> seq;
+scheduler -> inter;
+scheduler -> par;
+seq -> ctx;
+inter -> ctx;
+par -> ctx;
+ctx -> llm;
+llm -> check;
+check -> next;
+{rank=same; seq; inter; par;}
+}

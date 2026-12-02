@@ -1,0 +1,21 @@
+digraph G {
+graph [bgcolor="white", pad="0.28", nodesep="0.35", ranksep="0.46", dpi=145, fontname="Noto Sans CJK SC", fontsize=20, labelloc=t, label="匿名身份与重连", rankdir=TB];
+node [shape=box, style="rounded,filled", fontname="Noto Sans CJK SC", fontsize=11, color="#748398", fontcolor="#203047", margin="0.17,0.11", penwidth=1.25];
+edge [fontname="Noto Sans CJK SC", fontsize=10, color="#7C899C", fontcolor="#43556D", arrowsize=0.65];
+visit [label="浏览器打开应用", fillcolor="#E7F4F1", color="#25877B"];
+check [label="本地会话凭证是否存在？", fillcolor="#F1F5F9", color="#748398"];
+new [label="设置昵称与头像\n后端生成 ID + 随机凭证", fillcolor="#E9F1FC", color="#426FAE"];
+auth [label="服务端校验凭证", fillcolor="#E9F1FC", color="#426FAE"];
+restore [label="恢复成员、座位与授权快照", fillcolor="#E7F4F1", color="#25877B"];
+invalid [label="旧会话无效\n保留本地个人资料，重新创建", fillcolor="#FFF3DB", color="#B78A3F"];
+lobby [label="大厅 / 当前房间", fillcolor="#E7F4F1", color="#25877B"];
+visit -> check;
+check -> new [label="无"];
+check -> auth [label="有"];
+auth -> restore [label="有效"];
+auth -> invalid [label="失效"];
+invalid -> new;
+restore -> lobby;
+new -> lobby;
+{rank=same; new; auth;}
+}

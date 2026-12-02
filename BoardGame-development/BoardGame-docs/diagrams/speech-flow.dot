@@ -1,0 +1,18 @@
+digraph G {
+graph [bgcolor="white", pad="0.28", nodesep="0.35", ranksep="0.46", dpi=145, fontname="Noto Sans CJK SC", fontsize=20, labelloc=t, label="Speech Engine｜固定顺序 + 3 分钟自由补充", rankdir=TB];
+node [shape=box, style="rounded,filled", fontname="Noto Sans CJK SC", fontsize=11, color="#748398", fontcolor="#203047", margin="0.17,0.11", penwidth=1.25];
+edge [fontname="Noto Sans CJK SC", fontsize=10, color="#7C899C", fontcolor="#43556D", arrowsize=0.65];
+start [label="生成队列\nseat_order → can_speak → speech_queue", fillcolor="#E9F1FC", color="#426FAE"];
+turn [label="当前玩家发言\n发送 / 结束 / 跳过 / 超时", fillcolor="#E7F4F1", color="#25877B"];
+remain [label="队列是否还有合格玩家？", fillcolor="#F1F5F9", color="#748398"];
+open [label="自由补充（180 秒）\n真人与 AI 可补充或确认完毕", fillcolor="#E7F4F1", color="#25877B"];
+done [label="全员确认 或 180 秒到期？", fillcolor="#F1F5F9", color="#748398"];
+next [label="原子关闭阶段\n按规则进入下一阶段", fillcolor="#E9F1FC", color="#426FAE"];
+start -> turn;
+turn -> remain;
+remain -> turn [label="有：下一位"];
+remain -> open [label="无"];
+open -> done;
+done -> open [label="未结束，可撤销确认"];
+done -> next [label="满足任一条件"];
+}

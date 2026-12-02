@@ -1,0 +1,49 @@
+id: werewolf
+name: 狼人杀
+version: 0.1.0
+status: development_spec
+engine_contract: BoardGame-docs v1.1 (implementation mapping required)
+default_board: ww_9
+supported_player_counts:
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+definition: definition.yaml
+skill_entry: skills/SKILL.md
+documents:
+  introduction: skills/references/introduction.md
+  rules: skills/references/rules.md
+  boards: skills/references/boards.md
+  game_flow: skills/references/game_flow.md
+  voting: skills/references/voting.md
+  victory_conditions: skills/references/victory_conditions.md
+  skills: skills/references/skills.md
+  terms: skills/references/terms.md
+  role_werewolf: skills/roles/werewolf.md
+  role_villager: skills/roles/villager.md
+  role_seer: skills/roles/seer.md
+  role_witch: skills/roles/witch.md
+  role_hunter: skills/roles/hunter.md
+  role_guard: skills/roles/guard.md
+agent_guidance:
+  player: skills/guidance/player.md
+  game_master: skills/guidance/game_master.md
+capabilities:
+  hidden_roles: true
+  factions: true
+  voting: true
+  elimination: true
+  day_night: true
+  temporary_channels: true
+  role_skills: true
+  team_selection: false
+  missions: false
+  sheriff: false
+  last_words: false
+implementation: implementation/engine-contract.md
+scenarios: tests/scenarios.yaml
+ui: ui/layout.yaml

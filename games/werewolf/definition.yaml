@@ -1,0 +1,222 @@
+game_id: werewolf
+version: 0.1.0
+schema_status: reference_spec_not_executable_until_adapter_implemented
+default_board: ww_9
+boards:
+  ww_6:
+    name: 6人快速局
+    player_count: 6
+    role_counts:
+      werewolf: 2
+      villager: 2
+      seer: 1
+      guard: 1
+    victory_policy: parity
+    witch_self_save: disabled
+    guard_antidote_collision: not_applicable
+  ww_7:
+    name: 7人快速局
+    player_count: 7
+    role_counts:
+      werewolf: 2
+      villager: 3
+      seer: 1
+      witch: 1
+    victory_policy: parity
+    witch_self_save: first_night_only
+    guard_antidote_collision: not_applicable
+  ww_8:
+    name: 8人快速局
+    player_count: 8
+    role_counts:
+      werewolf: 2
+      villager: 4
+      seer: 1
+      witch: 1
+    victory_policy: parity
+    witch_self_save: first_night_only
+    guard_antidote_collision: not_applicable
+  ww_9:
+    name: 9人屠边局
+    player_count: 9
+    role_counts:
+      werewolf: 3
+      villager: 3
+      seer: 1
+      witch: 1
+      hunter: 1
+    victory_policy: edge
+    witch_self_save: first_night_only
+    guard_antidote_collision: not_applicable
+  ww_10:
+    name: 10人屠边局
+    player_count: 10
+    role_counts:
+      werewolf: 3
+      villager: 3
+      seer: 1
+      witch: 1
+      hunter: 1
+      guard: 1
+    victory_policy: edge
+    witch_self_save: disabled
+    guard_antidote_collision: both_fail
+  ww_11:
+    name: 11人屠边局
+    player_count: 11
+    role_counts:
+      werewolf: 3
+      villager: 4
+      seer: 1
+      witch: 1
+      hunter: 1
+      guard: 1
+    victory_policy: edge
+    witch_self_save: disabled
+    guard_antidote_collision: both_fail
+  ww_12:
+    name: 12人屠边局
+    player_count: 12
+    role_counts:
+      werewolf: 4
+      villager: 4
+      seer: 1
+      witch: 1
+      hunter: 1
+      guard: 1
+    victory_policy: edge
+    witch_self_save: disabled
+    guard_antidote_collision: both_fail
+roles:
+  werewolf:
+    name: 狼人
+    faction: wolf
+    category: wolf
+  villager:
+    name: 平民
+    faction: good
+    category: villager
+  seer:
+    name: 预言家
+    faction: good
+    category: god
+  witch:
+    name: 女巫
+    faction: good
+    category: god
+  hunter:
+    name: 猎人
+    faction: good
+    category: god
+  guard:
+    name: 守卫
+    faction: good
+    category: god
+rules:
+  start_phase: night
+  role_assignment: shuffle_server_side
+  reveal_role_on_death: false
+  reveal_all_roles_on_finish: true
+  last_words: false
+  sheriff: false
+  wolf_self_explosion: false
+  wolf_attack_targets: living_good_only
+  wolf_can_pass: true
+  seer_targets: living_other_players
+  seer_can_pass: true
+  guard_targets: living_players_including_self
+  guard_no_consecutive_same_target: true
+  guard_can_pass: true
+  witch_antidote_uses: 1
+  witch_poison_uses: 1
+  witch_max_potions_per_night: 1
+  witch_poison_targets: living_other_players
+  witch_show_attack_only_while_antidote_available: true
+  hunter_uses: 1
+  hunter_trigger_causes:
+  - wolf_attack
+  - public_vote
+  hunter_poison_disables: true
+  hunter_targets: living_other_players
+  simultaneous_terminal_priority: good_if_no_wolves
+  max_completed_days: 20
+  max_completed_days_result: draw_if_no_winner
+speech_policy:
+  mode: sequential_then_open
+  sequential:
+    order: seat_order
+    max_message_chars: 150
+    max_total_chars_per_player: 450
+    timeout_seconds: 90
+    allow_skip: true
+  open_discussion:
+    enabled: true
+    max_message_chars: 150
+    max_total_chars_per_player: 450
+    timeout_seconds: 180
+    finish_when_all_confirmed: true
+    allow_withdraw_confirmation: true
+  agent:
+    max_messages_per_turn: 3
+    max_open_discussion_messages: 3
+    max_reply_depth: 2
+chat:
+  social_max_message_chars: 400
+  faction_max_message_chars: 150
+  narration_max_chars: 250
+  social_allowed_during_match: true
+  social_in_agent_context: false
+  dead_game_chat: false
+voting:
+  wolf:
+    max_rounds: 2
+    first_round_rule: unanimous
+    final_round_rule: plurality
+    total_timeout_seconds: 120
+    first_discussion_seconds: 60
+    first_ballot_seconds: 30
+    second_discussion_seconds: 10
+    second_ballot_seconds: 20
+    timeout_policy: count_current_round_valid_votes
+    tie_break_policy: random_among_top
+    no_votes_policy: pass
+    allow_explicit_pass: true
+    allow_vote_change: false
+    ballot_visibility: private_until_round_closed
+    chat_writable_in_ballot: false
+  public:
+    max_rounds: 2
+    first_round_rule: plurality
+    runoff_on_tie: true
+    runoff_candidates: tied_highest_targets
+    runoff_tie_policy: no_elimination
+    no_votes_policy: no_elimination
+    ballot_timeout_seconds: 30
+    runoff_speech_timeout_per_candidate_seconds: 30
+    allow_abstention: true
+    allow_vote_change: false
+    self_vote: false
+    ballot_visibility: public_after_round_closed
+timers:
+  role_action_seconds: 30
+  hunter_action_seconds: 30
+  night_phase_visibility: generic_public_night
+  pause_freezes_all: true
+phase_order:
+  night:
+  - guard_action_if_present
+  - wolf_discussion_vote
+  - witch_action_if_present
+  - seer_action_if_present
+  - night_resolution
+  - dawn_publication
+  - hunter_reaction_if_eligible
+  - victory_check
+  day:
+  - sequential_speech
+  - open_discussion
+  - public_vote
+  - runoff_if_tied
+  - day_resolution
+  - hunter_reaction_if_eligible
+  - victory_check

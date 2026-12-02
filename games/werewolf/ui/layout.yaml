@@ -1,0 +1,56 @@
+game_id: werewolf
+status: reference_ui_contract
+room_layout:
+  left: player_list_and_host_controls
+  center:
+    game_chat_ratio: 0.7
+    social_chat_ratio: 0.3
+    game_chat_round_tabs: true
+  right:
+  - public_game_phase
+  - timer
+  - private_role_card
+  - action_controls
+  - public_vote_history
+  - rule_reader
+dialogs:
+  role_assigned:
+    scope: self
+    component: RoleCardDialog
+  faction_decision:
+    scope: eligible_wolves
+    component: FactionDecisionDialog
+    sections:
+    - private_chat
+    - ballot_round
+    - legal_targets
+    - progress
+    - deadline
+    preserve_chat_between_ballots: true
+    chat_read_only_during_ballot: true
+  role_action:
+    scope: eligible_actor
+    component: ActionDialog
+    actions:
+    - GUARD
+    - WITCH
+    - INSPECT
+    - HUNTER
+  public_vote:
+    scope: eligible_voters
+    component: VoteDialog
+  elimination:
+    scope: self
+    component: PrivateNotificationDialog
+  game_finished:
+    scope: room
+    component: GameResultDialog
+    host_button: 再来一局
+    player_button: 确认
+privacy:
+  public_night_label: 夜晚
+  show_secret_phase_to_public: false
+  show_death_reason_to_public: false
+  show_role_on_death: false
+  public_vote_history_after_round_closed: true
+  faction_vote_history_authorized_only: true

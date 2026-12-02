@@ -1,0 +1,25 @@
+digraph G {
+graph [bgcolor="white", pad="0.28", nodesep="0.35", ranksep="0.46", dpi=145, fontname="Noto Sans CJK SC", fontsize=20, labelloc=t, label="单 WebSocket，多业务路由", rankdir=TB];
+node [shape=box, style="rounded,filled", fontname="Noto Sans CJK SC", fontsize=11, color="#748398", fontcolor="#203047", margin="0.17,0.11", penwidth=1.25];
+edge [fontname="Noto Sans CJK SC", fontsize=10, color="#7C899C", fontcolor="#43556D", arrowsize=0.65];
+ui [label="Vue / Pinia\n大厅、房间、双聊天、通知", fillcolor="#E7F4F1", color="#25877B"];
+ws [label="一个 WebSocketManager\n认证 / 重连 / 订阅 / 快照", fillcolor="#E9F1FC", color="#426FAE"];
+router [label="FastAPI Message Router\nSchema + 身份 + 权限", fillcolor="#E9F1FC", color="#426FAE"];
+lobby [label="Lobby Handler", fillcolor="#F1F5F9", color="#748398"];
+room [label="Room Handler", fillcolor="#F1F5F9", color="#748398"];
+chat [label="Chat Handler", fillcolor="#F1F5F9", color="#748398"];
+game [label="Game Handler", fillcolor="#F1F5F9", color="#748398"];
+event [label="授权事件分发\n按订阅与接收者过滤", fillcolor="#E7F4F1", color="#25877B"];
+ui -> ws;
+ws -> router;
+router -> lobby;
+router -> room;
+router -> chat;
+router -> game;
+lobby -> event;
+room -> event;
+chat -> event;
+game -> event;
+event -> ws [label="实时推送"];
+{rank=same; lobby; room; chat; game;}
+}

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
+  <title>小猫</title>
+  <rect width="64" height="64" rx="16" fill="#e1d8fb"/>
+  <path fill="#8571b3" d="m11 13 16 10q5-1 10 0l16-10-1 22q4 19-20 19T12 35z"/><path fill="#eeb2c9" d="m15 19 7 6-7 3zm34 0-7 6 7 3z"/><path fill="#f7ced6" d="M28 41q4-3 8 0l-4 4z"/><path stroke="#59466e" stroke-width="2" stroke-linecap="round" d="m10 39 9 2m-8 4 8-1m35-5-9 2m8 4-8-1"/>
+  <g fill="#39313d"><circle cx="23" cy="35" r="2.2"/><circle cx="41" cy="35" r="2.2"/></g>
+</svg>

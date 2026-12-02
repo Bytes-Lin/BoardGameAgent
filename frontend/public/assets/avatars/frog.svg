@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
+  <title>青蛙</title>
+  <rect width="64" height="64" rx="16" fill="#d5ead5"/>
+  <g fill="#70aa79"><circle cx="20" cy="24" r="10"/><circle cx="44" cy="24" r="10"/><ellipse cx="32" cy="39" rx="24" ry="15"/></g>
+  <g fill="#f7f7db"><circle cx="20" cy="23" r="6"/><circle cx="44" cy="23" r="6"/></g>
+  <g fill="#354b45"><circle cx="21" cy="24" r="2.7"/><circle cx="43" cy="24" r="2.7"/></g><path d="M19 40q13 11 26 0" fill="none" stroke="#395e49" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

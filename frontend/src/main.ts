@@ -4,12 +4,16 @@ import { createPinia } from 'pinia'
 import { createRouter, createWebHistory } from 'vue-router'
 import App from './App.vue'
 import ConnectionView from './views/ConnectionView.vue'
+import TabletopView from './views/TabletopView.vue'
+import ProfilePanel from './components/ProfilePanel.vue'
 import './style.css'
 
 const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: '/', name: 'connection', component: ConnectionView },
+    { path: '/', name: 'tabletop', component: TabletopView },
+    { path: '/status', name: 'connection', component: ConnectionView },
+    { path: '/profile', name: 'profile', component: ProfilePanel },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
 })

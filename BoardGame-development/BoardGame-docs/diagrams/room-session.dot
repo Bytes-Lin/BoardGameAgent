@@ -1,0 +1,17 @@
+digraph G {
+graph [bgcolor="white", pad="0.28", nodesep="0.35", ranksep="0.46", dpi=145, fontname="Noto Sans CJK SC", fontsize=20, labelloc=t, label="Room 与 Game Session 的数据边界", rankdir=TB];
+node [shape=box, style="rounded,filled", fontname="Noto Sans CJK SC", fontsize=11, color="#748398", fontcolor="#203047", margin="0.17,0.11", penwidth=1.25];
+edge [fontname="Noto Sans CJK SC", fontsize=10, color="#7C899C", fontcolor="#43556D", arrowsize=0.65];
+room [label="Room · 同一房间 ID\n房主 / 成员 / AI 人格 / 闲聊 / 禁言", fillcolor="#E7F4F1", color="#25877B"];
+s1 [label="Game Session 1\n结束、授权归档", fillcolor="#F1F5F9", color="#748398"];
+s2 [label="Game Session 2\n结束、授权归档", fillcolor="#F1F5F9", color="#748398"];
+s3 [label="Game Session 3\n新身份 / 新状态 / 新记忆", fillcolor="#E9F1FC", color="#426FAE"];
+clear [label="每局独立\n取消旧任务、清空活动策略与摘要", fillcolor="#F1ECFA", color="#8060B2"];
+room -> s1;
+room -> s2;
+room -> s3;
+s1 -> s2 [label="再来一局"];
+s2 -> s3 [label="再来一局"];
+s3 -> clear;
+{rank=same; s1; s2; s3;}
+}

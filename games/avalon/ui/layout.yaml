@@ -1,0 +1,97 @@
+game_id: avalon
+status: reference_ui_contract
+room_layout:
+  left: player_list_and_host_controls
+  center:
+    game_chat_ratio: 0.7
+    social_chat_ratio: 0.3
+    game_chat_round_tabs: true
+    game_chat_round_label: 任务
+    proposal_subfilter: true
+  right:
+  - public_game_phase
+  - timer
+  - quest_scoreboard
+  - current_leader
+  - team_proposal_and_rejection_track
+  - private_role_card
+  - action_controls
+  - public_vote_history
+  - quest_history
+  - rule_reader
+scoreboard:
+  slots: 5
+  fields:
+  - quest_index
+  - team_size
+  - fail_threshold
+  - result
+  - success_count
+  - fail_count
+  special_threshold_badge: 第4任务需要两张失败牌（仅7–10人）
+  unplayed_result: pending
+  rejection_track_max: 5
+dialogs:
+  role_assigned:
+    scope: self
+    component: RoleCardDialog
+    sections:
+    - role
+    - faction
+    - authorized_knowledge
+    - acknowledge
+  team_selection:
+    scope: current_leader
+    component: TeamSelectionDialog
+    selection: exact_unique_seat_count
+    allow_self: true
+    show_required_count: true
+    show_deadline: true
+  team_approval:
+    scope: all_seated_players
+    component: VoteDialog
+    options:
+    - APPROVE
+    - REJECT
+    show_team: true
+    show_proposal_number: true
+    show_rejection_count: true
+    show_deadline: true
+    ballots_hidden_until_closed: true
+  quest_cards:
+    scope: approved_team_members
+    component: ActionDialog
+    options_from_authorized_request: true
+    show_deadline: true
+    private_submission: true
+  final_evil_discussion:
+    scope: evil_only_after_three_successes
+    component: PrivateDiscussionDialog
+    sections:
+    - private_chat
+    - authorized_evil_seats
+    - finish_discussion
+    - deadline
+    no_vote: true
+  assassination:
+    scope: assassin_only
+    component: ActionDialog
+    selection: one_authorized_target
+    no_vote: true
+    show_deadline: true
+  game_finished:
+    scope: room
+    component: GameResultDialog
+    host_button: 再来一局
+    player_button: 确认
+    show_roles: true
+    show_win_reason: true
+    show_assassination_target_if_any: true
+privacy:
+  show_elimination_controls: false
+  show_night_phase: false
+  public_team_votes_after_closed: true
+  public_quest_card_attribution: false
+  public_quest_card_per_actor_progress: false
+  public_final_evil_membership: false
+  reveal_secret_transcripts_on_finish: false

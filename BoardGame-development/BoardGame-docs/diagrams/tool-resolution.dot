@@ -1,0 +1,19 @@
+digraph G {
+graph [bgcolor="white", pad="0.28", nodesep="0.35", ranksep="0.46", dpi=145, fontname="Noto Sans CJK SC", fontsize=20, labelloc=t, label="Tool 动态加载与二次授权", rankdir=TB];
+node [shape=box, style="rounded,filled", fontname="Noto Sans CJK SC", fontsize=11, color="#748398", fontcolor="#203047", margin="0.17,0.11", penwidth=1.25];
+edge [fontname="Noto Sans CJK SC", fontsize=10, color="#7C899C", fontcolor="#43556D", arrowsize=0.65];
+registry [label="ToolRegistry\n通用 + 游戏专属", fillcolor="#E7F4F1", color="#25877B"];
+resolver [label="ToolResolver\n游戏能力 / 角色 / 阶段 / 资格", fillcolor="#E9F1FC", color="#426FAE"];
+agent [label="Agent 仅看到当前候选 Tool", fillcolor="#F1ECFA", color="#8060B2"];
+exec [label="执行前重新校验\nActor / Session / Phase / 参数 / ACL", fillcolor="#E9F1FC", color="#426FAE"];
+read [label="只读：Adapter / 历史 / Skill", fillcolor="#E7F4F1", color="#25877B"];
+write [label="写入：统一 Action Dispatcher", fillcolor="#E9F1FC", color="#426FAE"];
+deny [label="非法 / 过期 / 越权\n拒绝并返回安全错误", fillcolor="#FFF3DB", color="#B78A3F"];
+registry -> resolver;
+resolver -> agent;
+agent -> exec;
+exec -> read [label="允许读取"];
+exec -> write [label="允许行动"];
+exec -> deny [label="不允许"];
+{rank=same; read; write; deny;}
+}

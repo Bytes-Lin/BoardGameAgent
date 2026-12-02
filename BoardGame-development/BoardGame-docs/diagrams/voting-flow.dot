@@ -1,0 +1,24 @@
+digraph G {
+graph [bgcolor="white", pad="0.28", nodesep="0.35", ranksep="0.46", dpi=145, fontname="Noto Sans CJK SC", fontsize=20, labelloc=t, label="Voting Engine｜有限两轮阵营协商", rankdir=TB];
+node [shape=box, style="rounded,filled", fontname="Noto Sans CJK SC", fontsize=11, color="#748398", fontcolor="#203047", margin="0.17,0.11", penwidth=1.25];
+edge [fontname="Noto Sans CJK SC", fontsize=10, color="#7C899C", fontcolor="#43556D", arrowsize=0.65];
+start [label="开启临时频道\n讨论 + 首轮投票", fillcolor="#F1ECFA", color="#8060B2"];
+check [label="全体合格成员选择一致？", fillcolor="#F1F5F9", color="#748398"];
+pass [label="直接确定合法目标", fillcolor="#E7F4F1", color="#25877B"];
+budget [label="总时间是否已耗尽？", fillcolor="#F1F5F9", color="#748398"];
+r2 [label="第二轮（最后机会）\n保留聊天、清空旧选票", fillcolor="#F1ECFA", color="#8060B2"];
+count [label="当前轮有效票统计\n相对多数", fillcolor="#E9F1FC", color="#426FAE"];
+tie [label="平票 / 无有效票 / 无合法目标\n使用预设裁决", fillcolor="#FFF3DB", color="#B78A3F"];
+end [label="引擎执行或按规则放弃行动\n关闭频道", fillcolor="#E9F1FC", color="#426FAE"];
+start -> check;
+check -> pass [label="一致"];
+check -> budget [label="不一致"];
+budget -> count [label="耗尽"];
+budget -> r2 [label="未耗尽"];
+r2 -> count [label="完成或超时"];
+count -> tie [label="无唯一合法结果"];
+count -> end [label="唯一最高票"];
+tie -> end;
+pass -> end;
+{rank=same; pass; budget;}
+}

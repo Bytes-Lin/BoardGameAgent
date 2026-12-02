@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
+  <title>海豹</title>
+  <rect width="64" height="64" rx="16" fill="#cbe2ee"/>
+  <path fill="#90a9bd" d="M8 48q-1-10 11-13l27 1q11 2 11 12l-12 3-26 1z"/>
+  <ellipse cx="32" cy="33" rx="21" ry="20" fill="#dce7e9"/><ellipse cx="32" cy="41" rx="13" ry="8" fill="#eff4ef"/>
+  <g fill="#415468"><circle cx="22" cy="31" r="2.5"/><circle cx="42" cy="31" r="2.5"/><ellipse cx="32" cy="38" rx="4" ry="2.7"/></g>
+  <path stroke="#637d89" stroke-width="1.7" stroke-linecap="round" d="m11 37 11 3m-12 4 11-1m32-6-11 3m12 4-11-1"/>
+</svg>
