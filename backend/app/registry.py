@@ -3,6 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from .avalon import AvalonAdapter, validate_boards
 from .config import PROJECT_ROOT
 from .engine import Data, GameEngine, require
 from .packages import GamePackage, load_builtin
@@ -34,8 +35,17 @@ class Registration:
 werewolf = load_builtin(PROJECT_ROOT / "games" / "werewolf")
 require(
     set(werewolf.definition["boards"]) == {f"ww_{n}" for n in range(6, 13)}
+    and all(
+        werewolf.definition["boards"][f"ww_{n}"]["player_count"] == n
+        for n in range(6, 13)
+    )
     and set(werewolf.definition["roles"])
     == {"werewolf", "seer", "guard", "witch", "hunter", "villager"},
     "狼人杀版型或角色契约不完整",
 )
-REGISTRY = {"werewolf": Registration(werewolf, WerewolfAdapter)}
+avalon = load_builtin(PROJECT_ROOT / "games" / "avalon")
+validate_boards(avalon)
+REGISTRY = {
+    "werewolf": Registration(werewolf, WerewolfAdapter),
+    "avalon": Registration(avalon, AvalonAdapter),
+}

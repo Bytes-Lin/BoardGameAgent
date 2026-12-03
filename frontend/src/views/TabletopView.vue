@@ -19,8 +19,10 @@ const visibleRooms = computed(
     store.state?.rooms.filter(
       (r) =>
         r.name.includes(filter.value.trim()) ||
-        store.catalog.some((g) =>
-          g.boards[r.board]?.name.includes(filter.value.trim()),
+        store.catalog.some(
+          (g) =>
+            g.id === r.game_id &&
+            g.boards[r.board]?.name.includes(filter.value.trim()),
         ),
     ) || [],
 )

@@ -215,6 +215,59 @@ a:focus-visible {
 .room-grid .speech-panel {
   padding-inline: clamp(12px, 1.4vw, 20px);
 }
+/* 房间标题与操作共用一行；小屏或长房名按实际宽度换行。 */
+main:has(.room-heading) {
+  padding-top: 12px;
+}
+.room-heading {
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+.room-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.room-caption h1 {
+  font-size: 1.25rem;
+  line-height: 1.35;
+  letter-spacing: normal;
+}
+.room-caption .muted {
+  font-size: 0.9375rem;
+}
+.room-heading .room-tools {
+  justify-content: flex-start;
+  gap: 6px;
+}
+.unread-mark {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.1em;
+  height: 1.1em;
+  margin-inline-start: 4px;
+  border-radius: 50%;
+  background: #b42339;
+  color: white;
+  font-weight: bold;
+}
+.vote-rounds {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 8px 2px;
+}
+.vote-rounds button {
+  flex: none;
+}
+.vote-rounds button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
 .speech-panel > p {
   margin: 6px 0;
 }
@@ -384,12 +437,25 @@ summary:focus-visible {
 .act textarea {
   resize: vertical;
 }
-.wolf-discussion-footer {
+.act fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+.act fieldset label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.discussion-footer {
   margin-top: 16px;
   padding-top: 12px;
   border-top: 1px solid var(--line);
 }
-.wolf-discussion-footer p {
+.discussion-footer p {
   margin: 0 0 8px;
 }
 .seats {

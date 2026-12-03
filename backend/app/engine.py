@@ -4,11 +4,22 @@ import time
 from collections import Counter
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Literal, TypedDict
 from uuid import uuid4
 
 Data = dict[str, Any]
-Options = dict[str, list[str] | None]
+
+
+class SeatSelection(TypedDict):
+    """由适配器声明当前行动允许选择的座位及必须选满的人数。"""
+
+    kind: Literal["seats"]
+    candidates: list[str]
+    count: int
+
+
+ActionValue = str | list[str]
+Options = dict[str, list[str] | SeatSelection | None]
 
 
 class RuleError(ValueError):
@@ -30,7 +41,7 @@ class VotingEngine:
     """每次投票使用独立票箱；只有本轮合法选民可以提交且不可改票。"""
 
     def __init__(
-        self, voters: list[str], targets: list[str], skip: str, self_vote: bool
+        self, voters: list[str], targets: list[str], skip: str | None, self_vote: bool
     ):
         self.voters = voters.copy()
         self.targets = targets.copy()
@@ -41,7 +52,10 @@ class VotingEngine:
     def options(self, actor: str) -> list[str]:
         if actor not in self.voters or actor in self.votes:
             return []
-        return [p for p in self.targets if self.self_vote or p != actor] + [self.skip]
+        options = [p for p in self.targets if self.self_vote or p != actor]
+        if self.skip is not None:
+            options.append(self.skip)
+        return options
 
     def cast(self, actor: str, choice: str) -> None:
         require(choice in self.options(actor), "选票已提交或候选无效")
@@ -80,16 +94,25 @@ class GameEngine:
     def __init__(self, seats: list[str], clock: Callable[[], float] = time.monotonic):
         self.id = uuid4().hex
         self.seats = seats.copy()
+        self.seat_names: dict[str, str] = {}
         self.clock = clock
         self.epoch_offset = time.time() - clock()
         self.phase = ""
         self.ticket = ""
         self.deadline = 0.0
         self.paused_at: float | None = None
-        self.day = 1
+        self.round_index = 1
         self.winner = ""
         self.events: list[Event] = []
-        self.seen: dict[tuple[str, str], tuple[str, str, str]] = {}
+        self.seen: dict[tuple[str, str], tuple[str, str, str | tuple[str, ...]]] = {}
+
+    def round_fields(self) -> Data:
+        """快照和事件使用同一轮次，适配器可附加本游戏的轮次字段。"""
+        return {"round": self.round_index}
+
+    def speech_progress(self) -> float:
+        """供打字延时使用的公开进度（0–1），适配器可按游戏进程调整。"""
+        return 0.0
 
     def enter(self, phase: str, seconds: float) -> None:
         self.phase = phase
@@ -100,9 +123,24 @@ class GameEngine:
         self, kind: str, text: str, audience: Iterable[str] | None = None, **fields: Any
     ) -> None:
         # 不暴露全局序号，避免私密消息造成公开序号空洞。
-        data = dict(id=uuid4().hex, day=self.day, kind=kind, text=text, **fields)
+        # 受众决定谁能读，feed 仅决定已授权事件在客户端的展示位置。
+        feed = fields.pop("feed", "public" if audience is None else "private")
+        data = dict(
+            id=uuid4().hex,
+            **self.round_fields(),
+            kind=kind,
+            text=text,
+            feed=feed,
+            **fields,
+        )
         self.events.append(
             Event(data, None if audience is None else frozenset(audience))
+        )
+
+    def emit_round_result(self, title: str, text: str, detail: str) -> None:
+        """在切换轮次前将公开结算写入历史，同时供客户端播报。"""
+        self.emit(
+            "system", text, closed=True, round_result={"title": title, "detail": detail}
         )
 
     def history(self, actor: str | None) -> list[Data]:
@@ -144,13 +182,19 @@ class GameEngine:
         }
 
     def dispatch(
-        self, actor: str, session: str, ticket: str, nonce: str, op: str, value: str
+        self,
+        actor: str,
+        session: str,
+        ticket: str,
+        nonce: str,
+        op: str,
+        value: ActionValue,
     ) -> None:
         """真人与 AI 共用提交入口。先处理到期事件，再核验资格、目标与幂等键。"""
         require(session == self.id and actor in self.seats, "对局已变更")
         require(0 < len(nonce) <= 80, "请求标识无效")
         key = actor, nonce
-        signature = ticket, op, value
+        signature = ticket, op, tuple(value) if isinstance(value, list) else value
         if key in self.seen:
             require(self.seen[key] == signature, "重复请求内容不一致")
             return
@@ -162,7 +206,23 @@ class GameEngine:
         options = self.legal(actor)
         require(op in options, "没有此行动资格")
         targets = options[op]
-        if targets is None:
+        if isinstance(targets, dict):
+            # 人数、重复和座位资格在落子前复核，真人与模型共用这个入口。
+            require(
+                isinstance(value, list)
+                and len(value) == targets["count"]
+                and all(
+                    isinstance(seat, str)
+                    and seat in targets["candidates"]
+                    and seat in self.seats
+                    for seat in value
+                )
+                and len(set(value)) == len(value),
+                "请选择规定数量的不重复合法座位",
+            )
+        elif not isinstance(value, str):
+            raise RuleError("此行动需要单个值")
+        elif targets is None:
             value = value.strip()
             require(0 < len(value) <= 150, "每条发言限 1–150 字")
         else:
@@ -173,7 +233,7 @@ class GameEngine:
     def legal(self, actor: str) -> Options:
         raise NotImplementedError
 
-    def apply(self, actor: str, op: str, value: str) -> None:
+    def apply(self, actor: str, op: str, value: ActionValue) -> None:
         raise NotImplementedError
 
     def on_timeout(self) -> None:
@@ -183,5 +243,5 @@ class GameEngine:
         raise NotImplementedError
 
     def agent_view(self, actor: str) -> Data:
-        """具体游戏可在独立决策阶段冻结授权输入，默认使用玩家视图。"""
+        """返回本人的决策快照。可冻结同时行动的输入，并用 record_queries 提供已授权的分轮查询表。"""
         return self.view(actor)

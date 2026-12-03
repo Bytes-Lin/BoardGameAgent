@@ -7,28 +7,47 @@ const props = defineProps<{
   trigger: string
   hint?: string
   remember?: boolean
+  manual?: boolean
+  buttonLabel?: string
+  unread?: boolean
 }>()
+const emit = defineEmits<{ opened: []; dismissed: [] }>()
 const dialog = ref<HTMLDialogElement | null>(null)
+function open() {
+  if (!dialog.value || dialog.value.open) return
+  dialog.value.showModal()
+  emit('opened')
+}
 function dismiss() {
+  emit('dismissed')
   if (props.remember)
     sessionStorage.setItem('boardgame.notice.' + props.trigger, '1')
+}
+function close() {
+  dialog.value?.close()
 }
 watch(
   () => props.trigger,
   async (key) => {
     await nextTick()
-    if (props.remember && sessionStorage.getItem('boardgame.notice.' + key))
+    if (
+      props.manual ||
+      (props.remember && sessionStorage.getItem('boardgame.notice.' + key))
+    )
       return
     if (key && props.trigger === key && dialog.value && !dialog.value.open)
-      dialog.value.showModal()
+      open()
   },
   { immediate: true, flush: 'post' },
 )
 </script>
 <template>
-  <div v-if="!trigger"><slot /></div>
+  <div v-if="!trigger"><slot :close="close" /></div>
   <template v-else>
-    <button @click="dialog?.showModal()">{{ title }}</button>
+    <button type="button" aria-haspopup="dialog" @click="open">
+      {{ buttonLabel || title }}
+      <span v-if="unread" class="unread-mark" aria-label="有待查看信息">!</span>
+    </button>
     <dialog
       ref="dialog"
       class="action-dialog"
@@ -40,7 +59,7 @@ watch(
         <button aria-label="收起弹窗" @click="dialog?.close()">收起</button>
       </header>
       <p v-if="hint" class="muted">{{ hint }}</p>
-      <slot />
+      <slot :close="close" />
     </dialog>
   </template>
 </template>

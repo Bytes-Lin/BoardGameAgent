@@ -5,28 +5,78 @@ const strings = z.array(z.string())
 const textMap = z.record(z.string(), z.string())
 export const eventSchema = z.object({
   id: z.string(),
-  day: z.number(),
+  round: z.number().int().positive(),
+  feed: z.enum(['public', 'private', 'channel', 'votes']),
   kind: z.string(),
   text: z.string(),
+  round_result: z.object({ title: z.string(), detail: z.string() }).optional(),
   speaker: z.string().optional(),
   question: z.string().optional(),
   votes: textMap.optional(),
+  proposal: z.number().int().positive().optional(),
+  stage: z.string().optional(),
 })
+// 公开任务历史只包含队伍和汇总牌数，逐人选项仅用于已封票的组队表决。
+const missionSchema = z.object({
+  leader: z.string(),
+  rejections: z.number(),
+  proposal: z.number(),
+  team: strings,
+  sizes: z.array(z.number()),
+  thresholds: z.array(z.number()),
+  submitted: z.number().optional(),
+  history: z.array(
+    z.object({
+      round: z.number(),
+      team: strings,
+      success: z.boolean(),
+      success_cards: z.number(),
+      fail_cards: z.number(),
+    }),
+  ),
+  proposals: z.array(
+    z.object({
+      round: z.number(),
+      proposal: z.number(),
+      team: strings,
+      leader: z.string(),
+      automatic: z.boolean(),
+      approved: z.boolean().optional(),
+      votes: textMap.optional(),
+      timed_out: strings.optional(),
+    }),
+  ),
+})
+export type Mission = z.infer<typeof missionSchema>
 export const requestSchema = z.object({
   session: z.string(),
   ticket: z.string(),
   phase: z.string(),
   deadline: z.number(),
-  options: z.record(z.string(), strings.nullable()),
+  options: z.record(
+    z.string(),
+    z.union([
+      strings.nullable(),
+      z.object({
+        kind: z.literal('seats'),
+        candidates: strings,
+        count: z.number().int().positive(),
+      }),
+    ]),
+  ),
+  labels: textMap.optional(),
+  dialog_title: z.string().optional(),
 })
 const game = z.object({
   session: z.string(),
   version: z.string(),
   board: z.string(),
-  day: z.number(),
+  round: z.number().int().positive(),
   phase: z.string(),
-  alive: strings,
+  alive: strings.optional(),
   winner: z.string(),
+  result_reason: z.string().optional(),
+  mission: missionSchema.optional(),
   events: z.array(eventSchema),
   request: requestSchema.nullable(),
   paused: z.boolean(),
@@ -35,11 +85,17 @@ const game = z.object({
   role: z.string().optional(),
   reveal: textMap.optional(),
   team: strings.optional(),
-  potions: z.object({ antidote: z.boolean(), poison: z.boolean() }).optional(),
+  team_label: z.string().optional(),
+  channel_history_label: z.string().optional(),
+  role_details: strings.optional(),
   meeting: z.string().optional(),
-  pending_wolf_speakers: strings.optional(),
+  meeting_title: z.string().optional(),
+  pending_speakers: strings.optional(),
+  finish_hint: z.string().optional(),
+  choice_labels: textMap.optional(),
   own_vote: z.string().optional(),
   finished_count: z.number().optional(),
+  speaker_count: z.number().optional(),
   speaker: z.string().optional(),
   speech_order: strings.optional(),
 })
@@ -87,6 +143,7 @@ export const stateSchema = z.object({
     z.object({
       id: z.string(),
       name: z.string(),
+      game_id: z.string(),
       board: z.string(),
       capacity: z.number(),
       count: z.number(),
@@ -104,7 +161,11 @@ export const catalogSchema = z.array(
     documents: strings,
     roles: z.record(
       z.string(),
-      z.object({ name: z.string(), faction: z.string(), category: z.string() }),
+      z.object({
+        name: z.string(),
+        faction: z.string(),
+        category: z.string().optional(),
+      }),
     ),
     boards: z.record(
       z.string(),
@@ -112,7 +173,7 @@ export const catalogSchema = z.array(
         name: z.string(),
         player_count: z.number(),
         role_counts: z.record(z.string(), z.number()),
-        victory_policy: z.string(),
+        victory_policy: z.string().optional(),
       }),
     ),
   }),

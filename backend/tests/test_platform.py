@@ -82,7 +82,7 @@ async def test_generic_agent_only_gets_bound_view_and_submits_through_room():
         tool_calls=[
             SimpleNamespace(
                 function=SimpleNamespace(
-                    name="guard", arguments=json.dumps({"value": actor})
+                    name="guard", arguments=json.dumps({"value": game.seat(actor)})
                 )
             )
         ]
@@ -97,5 +97,7 @@ async def test_generic_agent_only_gets_bound_view_and_submits_through_room():
     sent = spy.call_args.kwargs
     prompt = json.loads(sent["messages"][1]["content"])
     assert prompt["state"]["role"] == "guard" and "reveal" not in prompt["state"]
+    assert prompt["seats"][game.seat(actor)] == room.members[actor].name
+    assert all(p not in json.dumps(sent) for p in game.seats)
     assert "EXCLUDED_SOCIAL_TEXT" not in json.dumps(prompt)
     assert game.guard == actor and game.phase == "wolf_discuss"

@@ -7,8 +7,9 @@ import { useConnectionStore } from '../stores/connection'
 import GameActions from '../components/GameActions.vue'
 import RuleReader from '../components/RuleReader.vue'
 import SpeechOrder from '../components/SpeechOrder.vue'
+import MissionBoard from '../components/MissionBoard.vue'
 import { avatarUrl } from '../avatars'
-import ActionSurface from '../components/ActionSurface.vue'
+import RoomInfoTools from '../components/RoomInfoTools.vue'
 
 const props = defineProps<{ room: Room; entry: Entry }>()
 const store = useConnectionStore()
@@ -17,6 +18,9 @@ const me = computed(() =>
 )
 const host = computed(() => props.room.host === me.value?.id)
 const game = computed(() => props.room.game)
+const alive = computed(() =>
+  props.entry.capabilities.elimination ? game.value?.alive : undefined,
+)
 // 立即提交单项变更，以下发的房间值显示结果，校验失败时仍显示已生效的选项。
 function changeSetting(field: 'board' | 'mode', event: Event) {
   const select = event.target as HTMLSelectElement
@@ -48,49 +52,54 @@ function addPlayer() {
     traits: personality.value === '自定义' ? traits.value : {},
   })
 }
-const acknowledged = ref(false),
-  round = ref(0)
-const roleTitle = computed(
-  () => props.entry.roles[game.value?.role || '']?.name || '',
+const round = ref(0)
+const proposal = ref(0)
+const roundLabel = computed(() =>
+  props.entry.capabilities.missions ? '任务' : '轮',
 )
-const privateNotes = computed(
-  () =>
-    game.value?.events.filter((e) =>
-      ['inspection', 'private', 'eliminated', 'gm_answer'].includes(e.kind),
-    ) || [],
-)
-const history = computed(
+const shownRound = computed(() => round.value || game.value?.round)
+// 0 始终跟随最新页。阿瓦隆同一任务被否决时只翻提案，不把它算作下一项任务。
+const proposalsInRound = computed(() => {
+  const mission = game.value?.mission
+  if (!mission) return 0
+  if (shownRound.value === game.value?.round) return mission.proposal
+  return Math.max(
+    1,
+    ...mission.proposals
+      .filter((p) => p.round === shownRound.value)
+      .map((p) => p.proposal),
+  )
+})
+const shownProposal = computed(() => proposal.value || proposalsInRound.value)
+watch([() => game.value?.round, () => game.value?.mission?.proposal], () => {
+  round.value = 0
+  proposal.value = 0
+})
+watch(shownRound, () => {
+  proposal.value = 0
+})
+const pageEvents = computed(
   () =>
     game.value?.events.filter(
       (e) =>
-        ![
-          'faction',
-          'wolf_votes',
-          'inspection',
-          'private',
-          'eliminated',
-          'gm_answer',
-          'votes',
-        ].includes(e.kind) && e.day === (round.value || game.value?.day),
+        e.round === shownRound.value &&
+        (!game.value?.mission || e.proposal === shownProposal.value),
     ) || [],
 )
-const elimination = computed(() =>
-  privateNotes.value.find((e) => e.kind === 'eliminated'),
+const history = computed(() =>
+  pageEvents.value.filter((e) => e.feed === 'public'),
 )
-const votes = computed(
-  () => game.value?.events.filter((e) => e.kind === 'votes') || [],
+const channelHistory = computed(() =>
+  pageEvents.value.filter((e) => e.feed === 'channel'),
 )
 function name(id: string) {
   return props.room.members.find((p) => p.id === id)?.name || id
-}
-function role(id: string) {
-  return props.entry.roles[id]?.name || id
 }
 watch(
   () => game.value?.session,
   () => {
     round.value = 0
-    acknowledged.value = false
+    proposal.value = 0
   },
   { immediate: true },
 )
@@ -115,14 +124,25 @@ function askGameMaster() {
 }
 </script>
 <template>
-  <header class="page-heading">
-    <div>
+  <header class="page-heading room-heading">
+    <div class="room-caption">
+      <h1>{{ room.name }}</h1>
       <span class="muted"
         >{{ entry.name }} · {{ entry.boards[room.board]?.name }}</span
       >
-      <h1>{{ room.name }}</h1>
     </div>
     <div class="room-tools">
+      <RuleReader :entry="entry" />
+      <RoomInfoTools
+        v-if="game"
+        :key="game.session + ':' + me?.id"
+        :game="game"
+        :room="room"
+        :entry="entry"
+        :host="host"
+        :player="me?.id || ''"
+      />
+      <span v-else class="tag">等待开局</span>
       <button
         v-if="host && game?.winner"
         class="primary"
@@ -130,9 +150,6 @@ function askGameMaster() {
       >
         再来一局
       </button>
-      <RuleReader :entry="entry" /><span class="tag">{{
-        game ? game.winner || (game.paused ? '已暂停' : '对局中') : '等待开局'
-      }}</span>
     </div>
   </header>
   <div class="room-grid">
@@ -152,7 +169,7 @@ function askGameMaster() {
                 <small v-if="p.id === me?.id">我</small>
                 <!-- 只使用游戏快照中已经公开的存活名单。 -->
                 <span
-                  v-if="game && !game.alive.includes(p.id)"
+                  v-if="alive && !alive.includes(p.id)"
                   class="eliminated-badge"
                 >
                   <CircleX :size="15" aria-hidden="true" />出局
@@ -165,7 +182,7 @@ function askGameMaster() {
                     host && p.bot ? 'AI · ' + p.personality : '',
                     p.departed ? '已离席' : !p.online ? '离线' : '',
                     game
-                      ? game.alive.includes(p.id)
+                      ? alive?.includes(p.id)
                         ? '存活'
                         : ''
                       : p.ready
@@ -312,13 +329,31 @@ function askGameMaster() {
         <div class="list-row">
           <h2>游戏交流</h2>
           <select v-if="game" v-model="round" aria-label="历史轮次">
-            <option :value="0">当前轮</option>
-            <option v-for="i in game.day" :key="i" :value="i">
-              第 {{ i }} 轮
+            <option :value="0">
+              当前{{ roundLabel }}（第 {{ game.round }} {{ roundLabel }}）
+            </option>
+            <option v-for="i in game.round - 1" :key="i" :value="i">
+              第 {{ i }} {{ roundLabel }}
+            </option>
+          </select>
+          <select
+            v-if="game?.mission && proposalsInRound > 1"
+            v-model="proposal"
+            aria-label="筛选提案"
+          >
+            <option :value="0">
+              {{ round ? '最后提案' : '当前提案' }}（{{ proposalsInRound }}）
+            </option>
+            <option v-for="i in proposalsInRound - 1" :key="i" :value="i">
+              提案 {{ i }}
             </option>
           </select>
         </div>
-        <div v-if="game" class="messages game-log">
+        <div
+          v-if="game"
+          :key="game.session + ':' + shownRound + ':' + shownProposal"
+          class="messages game-log"
+        >
           <p v-for="e in history" :key="e.id">
             <b>{{ e.speaker ? name(e.speaker) : '主持' }}</b> {{ e.text }}
           </p>
@@ -346,72 +381,24 @@ function askGameMaster() {
     </div>
     <aside class="stack">
       <SpeechOrder :room="room" />
-      <section v-if="game" class="surface identity">
-        <div class="eyebrow">第 {{ game.day }} 轮 · {{ game.phase }}</div>
-        <h2>我的身份</h2>
-        <ActionSurface
-          :trigger="game.session + ':role'"
-          title="查看身份"
-          remember
-          ><h3>{{ roleTitle }}</h3>
-          <p v-if="game.team">狼队 · {{ game.team.map(name).join('、') }}</p>
-          <p v-if="game.potions">
-            解药 {{ Number(game.potions.antidote) }} · 毒药
-            {{ Number(game.potions.poison) }}
-          </p>
-        </ActionSurface>
-        <ActionSurface
-          v-if="elimination"
-          :trigger="elimination.id"
-          title="出局通知"
-          remember
-          ><p>{{ elimination.text }}</p></ActionSurface
-        >
-        <details v-if="privateNotes.length" :key="game.session">
-          <summary>私密消息（{{ privateNotes.length }}）</summary>
-          <div class="messages" aria-live="polite">
-            <p v-for="e in privateNotes.slice().reverse()" :key="e.id">
-              <template v-if="e.question"
-                ><strong>{{ e.question }}</strong
-                ><br /></template
-              >{{ e.text }}
-            </p>
-          </div>
-        </details>
-      </section>
-      <section v-if="game?.winner" class="surface">
-        <h2>{{ game.winner }}</h2>
-        <ActionSurface
-          v-if="host || !acknowledged"
-          :trigger="game.session"
-          title="对局结算"
-        >
-          <h3>{{ game.winner }}</h3>
-          <template v-if="!acknowledged || host"
-            ><p v-for="(r, p) in game.reveal" :key="p">
-              {{ name(p) }} · {{ role(r) }}
-            </p></template
-          >
-          <button v-if="host" class="primary" @click="store.send('again')">
-            再来一局</button
-          ><button v-else-if="!acknowledged" @click="acknowledged = true">
-            确认结果
-          </button>
-        </ActionSurface>
-      </section>
-      <details v-if="game" class="surface">
-        <summary>公开投票历史</summary>
-        <p v-for="v in votes" :key="v.id">第 {{ v.day }} 轮 · {{ v.text }}</p>
-      </details>
-      <details v-if="game?.role === 'werewolf'" class="surface">
-        <summary>已授权的狼队记录</summary>
-        <p
-          v-for="e in game.events.filter((e) =>
-            ['faction', 'wolf_votes'].includes(e.kind),
-          )"
-          :key="e.id"
-        >
-          第 {{ e.day }} 夜 · {{ e.speaker ? name(e.speaker) : '' }}
+      <MissionBoard
+        v-if="game?.mission"
+        :mission="game.mission"
+        :round="shownRound || game.round"
+        :proposal="shownProposal"
+        :live="!round && !proposal"
+        :name="name"
+      />
+      <details
+        v-if="
+          entry.capabilities.temporary_channels && game?.channel_history_label
+        "
+        class="surface"
+      >
+        <summary>{{ game.channel_history_label }}</summary>
+        <p v-for="e in channelHistory" :key="e.id">
+          第 {{ e.round }} {{ entry.capabilities.day_night ? '夜' : '轮' }} ·
+          {{ e.speaker ? name(e.speaker) : '' }}
           {{ e.text }}
         </p>
       </details>
@@ -427,7 +414,8 @@ function askGameMaster() {
         <summary>上局记录 · {{ a.winner }}</summary>
         <div class="messages">
           <p v-for="e in a.events" :key="e.id">
-            第 {{ e.day }} 轮 · {{ e.speaker ? a.names[e.speaker] : '' }}
+            第 {{ e.round }} {{ roundLabel }} ·
+            {{ e.speaker ? a.names[e.speaker] : '' }}
             {{ e.text }}
           </p>
         </div>

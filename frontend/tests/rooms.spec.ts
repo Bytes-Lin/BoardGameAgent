@@ -34,10 +34,18 @@ test('六个独立身份进入同一桌，开局并恢复本人的座位', async
     }
     const host = pages[0]!
     await host.getByRole('button', { name: '开始对局' }).click()
-    for (const page of pages)
-      await expect(
-        page.getByRole('heading', { name: '我的身份' }),
-      ).toBeVisible()
+    for (const page of pages) {
+      // 私密行动可能已自动弹出，收起后从公共页头查看本人的身份。
+      const identity = page
+        .locator('.room-tools button')
+        .filter({ hasText: '我的身份' })
+      await expect(identity).toBeAttached()
+      while (await page.locator('dialog[open]').count())
+        await page.keyboard.press('Escape')
+      await identity.click()
+      await expect(page.getByRole('dialog', { name: '我的身份' })).toBeVisible()
+      await page.keyboard.press('Escape')
+    }
     const dialogs = host.locator('dialog[open]')
     while (await dialogs.count()) await host.keyboard.press('Escape')
     await host.getByRole('button', { name: '暂停游戏' }).click()

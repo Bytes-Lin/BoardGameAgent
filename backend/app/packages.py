@@ -31,8 +31,9 @@ def load_builtin(root: Path) -> GamePackage:
     boards = definition["boards"]
     require(
         manifest["default_board"] in boards
-        and sorted(b["player_count"] for b in boards.values())
-        == sorted(manifest["supported_player_counts"]),
+        # 同一人数可以有多个固定版型，只要求实际覆盖的人数与声明一致。
+        and {b["player_count"] for b in boards.values()}
+        == set(manifest["supported_player_counts"]),
         "版型不完整",
     )
     roles = set(definition["roles"])

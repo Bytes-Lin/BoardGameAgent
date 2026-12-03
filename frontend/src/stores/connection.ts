@@ -135,7 +135,10 @@ export const useConnectionStore = defineStore('connection', () => {
   }
   function send(
     op: string,
-    fields: Record<string, string | number | Record<string, number>> = {},
+    fields: Record<
+      string,
+      string | string[] | number | Record<string, number>
+    > = {},
   ) {
     if (!socket || socket.readyState !== WebSocket.OPEN || !state.value) {
       error.value = '连接中断，请等待重连。'

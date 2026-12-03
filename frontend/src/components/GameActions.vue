@@ -1,9 +1,10 @@
-<!-- 通用行动面板只渲染本人的合法请求；狼队会议按阶段隔离，聊天和正式选票分开。 -->
+<!-- 依据服务端的授权请求呈现文本、单选或定额座位操作，讨论与投票分开。 -->
 <script setup lang="ts">
 import { computed, ref, watch, onMounted, onUnmounted } from 'vue'
 import type { Game, Room } from '../protocol'
 import { useConnectionStore } from '../stores/connection'
 import ActionSurface from './ActionSurface.vue'
+import SeatSelection from './SeatSelection.vue'
 const props = defineProps<{ game: Game; room: Room }>()
 const store = useConnectionStore()
 const request = computed(() => props.game.request)
@@ -22,59 +23,39 @@ const seconds = computed(() => {
     ? null
     : Math.max(0, Math.ceil(deadline - now.value / 1000))
 })
-const names: Record<string, string> = {
+const names = computed<Record<string, string>>(() => ({
   speak: '发送发言',
   channel: '发送阵营消息',
   finish: '发言完毕',
   skip: '跳过发言',
   reopen: '撤销完成',
   vote: '提交选票',
-  guard: '守护',
-  inspect: '查验',
-  pass: '放弃行动',
-  save: '使用解药',
-  poison: '使用毒药',
-  shoot: '开枪',
-}
-const phases: Record<string, string> = {
-  guard: '守卫行动',
-  witch: '女巫行动',
-  seer: '预言家行动',
-  hunter: '猎人反应',
-  wolf_discuss: '狼队首轮讨论',
-  wolf_discuss_2: '狼队末轮讨论',
-  wolf_vote: '狼队首轮投票',
-  wolf_vote_2: '狼队末轮投票',
-}
-const privatePhase = computed(
-  () =>
-    props.game.meeting ||
-    (request.value && phases[request.value.phase] ? request.value.phase : ''),
+  ...request.value?.labels,
+}))
+const privateTitle = computed(
+  () => props.game.meeting_title || request.value?.dialog_title,
 )
 const dialogKey = computed(() => {
   if (props.game.meeting)
-    return props.game.session + ':' + props.game.day + ':' + props.game.meeting
-  return privatePhase.value || request.value?.options.vote
+    return (
+      props.game.session + ':' + props.game.round + ':' + props.game.meeting
+    )
+  return privateTitle.value || request.value?.options.vote
     ? request.value?.ticket || ''
     : ''
 })
-// 狼队在讨论里确认的是进入投票，正式选票在下一阶段单独提交。
-const wolfDiscussion = computed(() =>
-  props.game.meeting?.startsWith('wolf_discuss'),
-)
-// 狼队确认按钮单独放在聊天输入区下方，收起、暂停或重连后以服务端状态为准。
+// 只有收到待确认名单的参与者才会看到讨论确认区。
+const discussion = computed(() => props.game.pending_speakers !== undefined)
 const visibleOptions = computed(() => {
   const options = request.value?.options ?? {}
-  if (!wolfDiscussion.value) return options
+  if (!discussion.value) return options
   const { finish, reopen, ...others } = options
   return others
 })
-const canFinish = computed(
-  () => request.value?.options.finish?.includes('') === true,
-)
-const canReopen = computed(
-  () => request.value?.options.reopen?.includes('') === true,
-)
+function canConfirm(op: string) {
+  const choices = request.value?.options[op]
+  return Array.isArray(choices) && choices.includes('')
+}
 const content = ref('')
 const selections = ref<Record<string, string>>({})
 watch(
@@ -88,45 +69,64 @@ watch(
 function label(id: string) {
   const index = props.room.members.findIndex((m) => m.id === id)
   return index < 0
-    ? { PASS: '空刀', ABSTAIN: '弃权' }[id] || id
+    ? props.game.choice_labels?.[id] || id
     : index + 1 + '号 · ' + props.room.members[index]!.name
 }
-function submit(op: string, value: string) {
+function submit(op: string, value: string | string[]) {
   if (!request.value) return
-  if (op === 'channel' && value === '发言完毕' && canFinish.value)
-    store.send('action', {
-      ticket: request.value.ticket,
-      action: 'finish',
-      value: '',
-    })
-  else store.send('action', { ticket: request.value.ticket, action: op, value })
+  store.send('action', { ticket: request.value.ticket, action: op, value })
   if (op === 'speak' || op === 'channel') content.value = ''
 }
 </script>
 <template>
   <section class="surface action-box">
     <div class="list-row">
-      <h2>{{ privatePhase ? phases[privatePhase] : game.phase }}</h2>
+      <h2>{{ privateTitle || game.phase }}</h2>
       <span v-if="seconds !== null" class="clock">{{ seconds }} 秒</span>
     </div>
     <p v-if="game.paused" role="status">游戏已暂停</p>
-    <p v-if="game.finished_count !== undefined">
-      发言完毕 {{ game.finished_count }} / {{ game.alive.length }}
+    <p
+      v-if="
+        game.finished_count !== undefined && game.speaker_count !== undefined
+      "
+    >
+      发言完毕 {{ game.finished_count }} / {{ game.speaker_count }}
     </p>
     <ActionSurface
       :trigger="dialogKey"
-      :title="phases[privatePhase] || game.phase"
+      :title="privateTitle || game.phase"
       :hint="
         seconds === null
           ? ''
           : (game.paused ? '已暂停 · ' : '剩余 ') + seconds + ' 秒'
       "
     >
+      <p
+        v-if="
+          game.mission &&
+          (request?.options.vote ||
+            request?.options.propose_team ||
+            request?.options.quest_card)
+        "
+      >
+        任务 {{ game.round }} · 提案 {{ game.mission.proposal }} · 连续否决
+        {{ game.mission.rejections }} 次
+        <template v-if="game.mission.team.length"
+          ><br />队伍 · {{ game.mission.team.map(label).join('、') }}</template
+        >
+        <br />本任务达到
+        {{ game.mission.thresholds[game.round - 1] }} 张失败牌即失败
+      </p>
+      <p v-if="game.mission?.submitted !== undefined">
+        已表决 {{ game.mission.submitted }} / {{ room.capacity }}
+      </p>
+      <p v-if="game.meeting && game.mission && game.team">
+        {{ game.team_label }} · {{ game.team.map(label).join('、') }}
+      </p>
       <div v-if="game.meeting" class="messages faction">
         <p
           v-for="e in game.events.filter(
-            (e) =>
-              e.day === game.day && ['faction', 'wolf_votes'].includes(e.kind),
+            (e) => e.round === game.round && e.feed === 'channel',
           )"
           :key="e.id"
         >
@@ -149,6 +149,15 @@ function submit(op: string, value: string) {
             {{ names[op] || op }}
           </button>
         </template>
+        <SeatSelection
+          v-else-if="!Array.isArray(choices)"
+          :key="request?.ticket"
+          :candidates="choices.candidates"
+          :count="choices.count"
+          :title="names[op] || op"
+          :label="label"
+          @submit="submit(op, $event)"
+        />
         <button
           v-else-if="choices.length === 1 && choices[0] === ''"
           @click="submit(op, '')"
@@ -170,33 +179,42 @@ function submit(op: string, value: string) {
           </button></template
         >
       </div>
-      <footer v-if="wolfDiscussion" class="wolf-discussion-footer">
-        <p v-if="game.pending_wolf_speakers" class="muted" role="status">
-          待确认：{{
-            game.pending_wolf_speakers.map(label).join('、')
-          }}。全员发言完毕后立即投票。
+      <footer v-if="discussion" class="discussion-footer">
+        <p v-if="game.pending_speakers" class="muted" role="status">
+          待确认：{{ game.pending_speakers.map(label).join('、') }}。{{
+            game.finish_hint
+          }}
         </p>
-        <button v-if="canReopen" type="button" @click="submit('reopen', '')">
+        <button
+          v-if="canConfirm('reopen')"
+          type="button"
+          @click="submit('reopen', '')"
+        >
           撤销发言完毕，继续讨论
         </button>
         <button
           v-else
           class="primary"
           type="button"
-          :disabled="!canFinish"
+          :disabled="!canConfirm('finish')"
           @click="submit('finish', '')"
         >
           发言完毕
         </button>
         <p
-          v-if="request && !canFinish && !canReopen && !game.paused"
+          v-if="
+            request &&
+            !canConfirm('finish') &&
+            !canConfirm('reopen') &&
+            !game.paused
+          "
           class="muted"
           role="status"
         >
           当前后端未提供发言确认操作，请在本局结束后重启后端并刷新页面。
         </p>
       </footer>
-      <p v-if="game.own_vote">你的选票 · {{ label(game.own_vote) }}</p>
+      <p v-if="game.own_vote">你的选择 · {{ label(game.own_vote) }}</p>
       <p v-else-if="!request && !game.winner && !game.paused" class="muted">
         等待其他玩家行动
       </p>

@@ -31,6 +31,7 @@ documents:
   role_oberon: skills/roles/oberon.md
   role_minion: skills/roles/minion.md
 agent_guidance:
+  team_vote: skills/guidance/team_vote.md
   player: skills/guidance/player.md
   game_master: skills/guidance/game_master.md
 capabilities:

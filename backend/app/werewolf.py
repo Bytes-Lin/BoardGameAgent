@@ -5,10 +5,37 @@ import time
 from collections import Counter
 from collections.abc import Callable
 
-from .engine import Data, GameEngine, Options, SpeechEngine, VotingEngine, require
+from .engine import (
+    ActionValue,
+    Data,
+    GameEngine,
+    Options,
+    RuleError,
+    SpeechEngine,
+    VotingEngine,
+    require,
+)
 from .packages import GamePackage
 
 WOLF_PHASES = {"wolf_discuss", "wolf_vote", "wolf_discuss_2", "wolf_vote_2"}
+PRIVATE_PHASE_LABELS = {
+    "guard": "守卫行动",
+    "witch": "女巫行动",
+    "seer": "预言家行动",
+    "hunter": "猎人反应",
+    "wolf_discuss": "狼队首轮讨论",
+    "wolf_discuss_2": "狼队末轮讨论",
+    "wolf_vote": "狼队首轮投票",
+    "wolf_vote_2": "狼队末轮投票",
+}
+SKILL_LABELS = {
+    "guard": "守护",
+    "inspect": "查验",
+    "pass": "放弃行动",
+    "save": "使用解药",
+    "poison": "使用毒药",
+    "shoot": "开枪",
+}
 PUBLIC_LABELS = {
     "speech": "顺序发言",
     "open": "自由补充",
@@ -60,6 +87,21 @@ class WerewolfAdapter(GameEngine):
         self.box = VotingEngine([], [], "", False)
         self._night()
 
+    @property
+    def day(self) -> int:
+        """狼人杀的一昼夜对应平台的一轮。"""
+        return self.round_index
+
+    @day.setter
+    def day(self, value: int) -> None:
+        self.round_index = value
+
+    def round_fields(self) -> Data:
+        return {**super().round_fields(), "day": self.day}
+
+    def speech_progress(self) -> float:
+        return min(1.0, 2 * (1 - len(self.alive) / len(self.seats)))
+
     def seat(self, p: str) -> str:
         return f"{self.seats.index(p) + 1}号" if p in self.seats else p
 
@@ -97,7 +139,10 @@ class WerewolfAdapter(GameEngine):
         self.enter("wolf_discuss_2" if second else "wolf_discuss", duration)
         self.deadline = min(self.deadline, self.wolf_end)
         self.emit(
-            "faction", "最后一轮狼队讨论" if second else "狼队讨论开始", self.wolves
+            "faction",
+            "最后一轮狼队讨论" if second else "狼队讨论开始",
+            self.wolves,
+            feed="channel",
         )
 
     def _start_wolf_vote(self) -> None:
@@ -127,6 +172,7 @@ class WerewolfAdapter(GameEngine):
             "faction",
             "狼队决定：" + (self.seat(self.attack) or "空刀"),
             self.wolves,
+            feed="channel",
             closed=True,
         )
         witch = self.role_actor("witch")
@@ -248,7 +294,7 @@ class WerewolfAdapter(GameEngine):
         self.emit("system", "公开复投开始。" if runoff else "公开投票开始。")
         self.ballot_watermark = len(self.events)
 
-    def _report_votes(self, audience: list[str] | None) -> None:
+    def _report_votes(self, audience: list[str] | None) -> str:
         labels = {"PASS": "空刀", "ABSTAIN": "弃权", "": "未投"}
         choices = {p: self.box.votes.get(p, "") for p in self.box.voters}
         details = "，".join(
@@ -262,20 +308,32 @@ class WerewolfAdapter(GameEngine):
             "wolf_votes" if audience else "votes",
             details + "。计票：" + (tally or "无有效票"),
             audience,
+            feed="channel" if audience else "votes",
             votes=choices,
             ballot=self.phase,
         )
+        return tally or "无有效票"
 
     def _close_public_vote(self) -> None:
-        self._report_votes(None)
+        tally = self._report_votes(None)
+        abstained = sum(v == "ABSTAIN" for v in self.box.votes.values())
+        missing = len(self.box.voters) - len(self.box.votes)
+        detail = f"计票：{tally}。弃权{abstained}人，未投{missing}人。"
         top = self.box.leaders(count_pass=False)
         if self.phase == "ballot" and len(top) > 1:
             self.runoff = [p for p in self.alive if p in top]
+            self.emit_round_result(
+                f"第{self.day}轮放逐投票",
+                "最高票平票，" + "、".join(map(self.seat, self.runoff)) + "进入复投。",
+                detail,
+            )
             self._start_queue(self.runoff, runoff=True)
             return
         target = top[0] if len(top) == 1 else ""
-        self.emit(
-            "system", self.seat(target) + "被放逐。" if target else "本日无人被放逐。"
+        self.emit_round_result(
+            f"第{self.day}轮放逐{'复投' if self.phase == 'runoff' else '投票'}",
+            self.seat(target) + "被放逐。" if target else "本日无人被放逐。",
+            detail,
         )
         self._eliminate({target: {"vote"}} if target else {}, day_end=True)
 
@@ -331,7 +389,9 @@ class WerewolfAdapter(GameEngine):
             return actions
         return {}
 
-    def apply(self, actor: str, op: str, value: str) -> None:
+    def apply(self, actor: str, op: str, value: ActionValue) -> None:
+        if not isinstance(value, str):
+            raise RuleError("狼人杀行动需要单个值")
         # 狼队聊天里单独发送这条口令，与点击确认按钮走同一次状态变更。
         if op == "channel" and value == "发言完毕":
             op = "finish"
@@ -371,6 +431,7 @@ class WerewolfAdapter(GameEngine):
                 "faction" if op == "channel" else "speech",
                 value,
                 self.wolves if op == "channel" else None,
+                feed="channel" if op == "channel" else "public",
                 speaker=actor,
             )
         elif self.phase in {"open", "wolf_discuss", "wolf_discuss_2"}:
@@ -380,7 +441,12 @@ class WerewolfAdapter(GameEngine):
                 self.speech.finished.add(actor)
             if self.phase != "open":
                 message = "继续讨论" if op == "reopen" else "发言完毕"
-                self.emit("faction", f"{self.seat(actor)}{message}。", self.wolves)
+                self.emit(
+                    "faction",
+                    f"{self.seat(actor)}{message}。",
+                    self.wolves,
+                    feed="channel",
+                )
             if self.speech.finished == set(self.speech.speakers):
                 if self.phase == "open":
                     self._public_vote(False)
@@ -405,6 +471,17 @@ class WerewolfAdapter(GameEngine):
             self.queue.pop(0)
             self._speaker(self.phase == "runoff_speech")
 
+    def request(self, actor: str) -> Data | None:
+        """仅给收到请求的人提供专属操作及其弹窗标题。"""
+        req = super().request(actor)
+        if req:
+            req["labels"] = {
+                op: SKILL_LABELS[op] for op in req["options"] if op in SKILL_LABELS
+            }
+            if self.phase in PRIVATE_PHASE_LABELS:
+                req["dialog_title"] = PRIVATE_PHASE_LABELS[self.phase]
+        return req
+
     def agent_view(self, actor: str) -> Data:
         view = self.view(actor)
         if self.phase in {"ballot", "runoff", "wolf_vote", "wolf_vote_2"}:
@@ -424,7 +501,7 @@ class WerewolfAdapter(GameEngine):
             "session": self.id,
             "board": self.board_id,
             "version": self.package.manifest["version"],
-            "day": self.day,
+            **self.round_fields(),
             "phase": label,
             "alive": self.alive.copy(),
             "winner": self.winner,
@@ -441,24 +518,37 @@ class WerewolfAdapter(GameEngine):
                 view["speech_order"] = order.copy()
             if self.phase == "open":
                 view["finished_count"] = len(self.speech.finished)
+                view["speaker_count"] = len(self.speech.speakers)
         if self.winner:
             view["reveal"] = self.roles.copy()
         if actor in self.roles and actor is not None:
             role = self.roles[actor]
             view.update(role=role, request=self.request(actor))
             if role == "werewolf":
+                view["team_label"] = "狼队"
+                view["channel_history_label"] = "已授权的狼队记录"
                 view["team"] = [p for p in self.seats if self.roles[p] == "werewolf"]
                 if actor in self.wolves and self.phase in WOLF_PHASES:
                     view["meeting"] = self.phase
+                    view["meeting_title"] = PRIVATE_PHASE_LABELS[self.phase]
                     if self.phase in {"wolf_discuss", "wolf_discuss_2"}:
                         # 仅向参与本轮会议的存活狼人显示待确认座位。
                         view["pending_wolf_speakers"] = [
                             p for p in self.wolves if p not in self.speech.finished
                         ]
+                        view["pending_speakers"] = view["pending_wolf_speakers"]
+                        view["finish_hint"] = "全员发言完毕后立即投票。"
                     if self.paused_at is None:
                         view["deadline"] = self.epoch_offset + self.deadline
             if role == "witch":
                 view["potions"] = {"antidote": self.antidote, "poison": self.poison}
+                view["role_details"] = [
+                    f"解药 {int(self.antidote)} · 毒药 {int(self.poison)}"
+                ]
+            if self.phase in {"ballot", "runoff"}:
+                view["choice_labels"] = {"ABSTAIN": "弃权"}
+            elif self.phase in {"wolf_vote", "wolf_vote_2"} and actor in self.wolves:
+                view["choice_labels"] = {"PASS": "空刀"}
             if (
                 self.phase in {"ballot", "runoff", "wolf_vote", "wolf_vote_2"}
                 and actor in self.box.votes

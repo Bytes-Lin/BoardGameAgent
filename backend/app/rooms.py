@@ -15,9 +15,9 @@ from uuid import uuid4
 from openai import OpenAIError
 from pydantic import BaseModel, ConfigDict, Field
 
-from .agents import AgentRuntime, encode, tool
+from .agents import AgentRuntime, ModelReferences, encode, tool
 from .config import ServerSettings
-from .engine import Data, GameEngine, RuleError, require
+from .engine import ActionValue, Data, GameEngine, RuleError, require
 from .registry import REGISTRY
 
 GAMES = {key: entry.package for key, entry in REGISTRY.items()}
@@ -119,10 +119,10 @@ class Command(BaseModel):
     model_config = ConfigDict(extra="forbid", str_max_length=512, strict=True)
     op: str
     preset: AvatarPreset | None = None
-    value: str = ""
+    value: ActionValue = ""
     room: str = ""
-    game: str = "werewolf"
-    board: str = "ww_9"
+    game: str = next(iter(REGISTRY))
+    board: str = ""
     session: str = ""
     ticket: str = ""
     nonce: str = Field(default="", max_length=80)
@@ -130,6 +130,13 @@ class Command(BaseModel):
     mode: Literal[0, 1, 2] = 0
     personality: str = "稳健"
     traits: dict[str, int] = Field(default_factory=dict, max_length=6)
+
+    @property
+    def text(self) -> str:
+        """普通房间命令使用文本，多座位列表只交给对局行动分发器。"""
+        if not isinstance(self.value, str):
+            raise RuleError("房间命令需要文本参数")
+        return self.value
 
 
 @dataclass
@@ -209,7 +216,13 @@ class Room:
         return GAMES[self.game_id].definition["boards"][self.board]["player_count"]
 
     def dispatch(
-        self, actor: str, session: str, ticket: str, nonce: str, op: str, value: str
+        self,
+        actor: str,
+        session: str,
+        ticket: str,
+        nonce: str,
+        op: str,
+        value: ActionValue,
     ) -> None:
         require(self.game and not self.members[actor].departed, "此座位无法行动")
         assert self.game
@@ -251,6 +264,7 @@ class Platform:
                 {
                     "id": r.id,
                     "name": r.name,
+                    "game_id": r.game_id,
                     "board": r.board,
                     "count": len(r.members),
                     "capacity": r.capacity,
@@ -328,8 +342,9 @@ class Platform:
     def _commit(self, person: Identity, cmd: Command, now: float) -> None:
         """提交前鉴权。房主权限与游戏身份、在线状态互相独立。"""
         actor = person.id
+        text = cmd.text if cmd.op != "action" else ""
         if cmd.op == "profile":
-            name = cmd.value.strip()
+            name = text.strip()
             require(0 < len(name) <= 24, "昵称限 1–24 字")
             if person.room:
                 self.rooms[person.room].check_name(name, actor)
@@ -339,18 +354,24 @@ class Platform:
                 person.avatar = f"/assets/avatars/{cmd.preset}.svg"
                 person.avatar_data = b""
             if person.room:
-                self.rooms[person.room].members[actor].name = name
+                room = self.rooms[person.room]
+                room.members[actor].name = name
+                if room.game:
+                    room.game.seat_names[actor] = name
             return
         if cmd.op in {"create", "join"}:
             require(not person.room, "请先退出当前房间")
-            name = cmd.value.strip()
+            name = text.strip()
             require(0 < len(name) <= 24, "昵称限 1–24 字")
             if cmd.op == "create":
-                require(
-                    cmd.game in GAMES
-                    and cmd.board in GAMES[cmd.game].definition["boards"],
-                    "未知版型",
+                require(cmd.game in GAMES, "未知游戏")
+                package = GAMES[cmd.game]
+                board = (
+                    cmd.board
+                    if "board" in cmd.model_fields_set
+                    else package.manifest["default_board"]
                 )
+                require(board in package.definition["boards"], "未知版型")
                 require(not cmd.mode or self.runtime.client, "请先配置后端模型")
                 require(len(self.rooms) < 100, "房间已满")
                 room = Room(
@@ -358,7 +379,7 @@ class Platform:
                     actor,
                     name + "的房间",
                     cmd.game,
-                    cmd.board,
+                    board,
                     cmd.mode,
                 )
                 self.rooms[room.id] = room
@@ -421,7 +442,7 @@ class Platform:
                 "请检查模型和空余座位",
             )
             require(cmd.personality in PERSONALITIES, "未知人格")
-            name = cmd.value.strip() or room.default_bot_name()
+            name = text.strip() or room.default_bot_name()
             room.check_name(name)
             bot = Member(
                 uuid4().hex[:16],
@@ -437,10 +458,10 @@ class Platform:
             room.members[bot.id] = bot
         elif cmd.op == "remove_ai":
             require(
-                not game and cmd.value in room.members and room.members[cmd.value].bot,
+                not game and text in room.members and room.members[text].bot,
                 "无可移除的 AI",
             )
-            del room.members[cmd.value]
+            del room.members[text]
         elif cmd.op == "start":
             require(not game, "已经开局")
             warning = room.name_warning()
@@ -455,6 +476,7 @@ class Platform:
                 "请等待所有真人准备",
             )
             room.game = REGISTRY[room.game_id].create(room.board, list(room.members))
+            room.game.seat_names = {m.id: m.name for m in room.members.values()}
         elif cmd.op in {"pause", "resume", "again", "action", "ask_gm"}:
             require(game and cmd.session == game.id, "对局已变更")
             assert game
@@ -468,7 +490,7 @@ class Platform:
             elif cmd.op == "resume":
                 game.resume()
             elif cmd.op == "ask_gm":
-                self.ask_gm(room, actor, cmd.value)
+                self.ask_gm(room, actor, text)
             else:
                 require(game.winner, "尚未结算")
                 self.runtime.cancel(game.id, forget=True)
@@ -491,11 +513,11 @@ class Platform:
                 for member in room.members.values():
                     member.ready = member.bot
         elif cmd.op == "mute":
-            require(cmd.value in room.members and cmd.value != actor, "成员无效")
-            target = room.members[cmd.value]
+            require(text in room.members and text != actor, "成员无效")
+            target = room.members[text]
             target.muted = not target.muted
         elif cmd.op == "social":
-            value = cmd.value.strip()
+            value = text.strip()
             require(not me.muted and 0 < len(value) <= 400, "已禁言或消息长度无效")
             room.social.append({"id": uuid4().hex, "name": me.name, "text": value})
             room.social = room.social[-200:]
@@ -506,8 +528,8 @@ class Platform:
                 if not m.bot and not m.departed and m.id != actor
             ]
             if cmd.op == "transfer" or (actor == room.host and others):
-                require(cmd.value in others, "请选择接任房主的真人")
-                room.host = cmd.value
+                require(text in others, "请选择接任房主的真人")
+                room.host = text
             if cmd.op == "leave":
                 person.room = ""
                 if not others:
@@ -535,6 +557,7 @@ class Platform:
         package = GAMES[room.game_id]
 
         async def answer() -> None:
+            model_question = ModelReferences(game).text(question)
             doc = "rules"
             summary = ""
             try:
@@ -548,7 +571,7 @@ class Platform:
                             {
                                 "role": "user",
                                 "content": encode(
-                                    {"question": question, "board": room.board}
+                                    {"question": model_question, "board": room.board}
                                 ),
                             },
                         ],
@@ -581,7 +604,7 @@ class Platform:
                                 "role": "user",
                                 "content": encode(
                                     {
-                                        "question": question,
+                                        "question": model_question,
                                         "board": package.definition["boards"][
                                             room.board
                                         ],
